@@ -1,0 +1,297 @@
+{
+ "name": "Recorded-style DDJ-GRV6 MIDI session fixture (raw bytes derived from the official message list)",
+ "note": "Used to verify the complete MIDI -> mapping -> action pipeline without physical hardware. Each entry lists raw MIDI bytes and the expected mapped action(s).",
+ "messages": [
+  {
+   "hex": "90 0B 7F",
+   "expect": {
+    "action": "deck.playPause",
+    "deck": 0,
+    "pressed": true,
+    "shift": false
+   }
+  },
+  {
+   "hex": "90 0B 00",
+   "expect": null
+  },
+  {
+   "hex": "91 3F 7F",
+   "expect": {
+    "action": "internal.shift",
+    "deck": 1,
+    "pressed": true
+   }
+  },
+  {
+   "hex": "91 47 7F",
+   "expect": {
+    "action": "deck.censor",
+    "deck": 1,
+    "pressed": true,
+    "shift": true
+   }
+  },
+  {
+   "hex": "91 47 00",
+   "expect": {
+    "action": "deck.censor",
+    "deck": 1,
+    "pressed": false,
+    "shift": true
+   }
+  },
+  {
+   "hex": "92 3F 00",
+   "expect": {
+    "action": "internal.shift",
+    "deck": 2,
+    "pressed": false
+   },
+   "comment": "stray SHIFT release on channel 3 emits an internal.shift=false event (no deck action)"
+  },
+  {
+   "hex": "91 3F 00",
+   "expect": {
+    "action": "internal.shift",
+    "deck": 1,
+    "pressed": false
+   }
+  },
+  {
+   "hex": "90 36 7F",
+   "expect": {
+    "action": "jog.touch",
+    "deck": 0,
+    "pressed": true
+   }
+  },
+  {
+   "hex": "B0 22 45",
+   "expect": {
+    "action": "jog.platter",
+    "deck": 0,
+    "delta": 5
+   }
+  },
+  {
+   "hex": "B0 22 3B",
+   "expect": {
+    "action": "jog.platter",
+    "deck": 0,
+    "delta": -5
+   }
+  },
+  {
+   "hex": "90 36 00",
+   "expect": {
+    "action": "jog.touch",
+    "deck": 0,
+    "pressed": false
+   }
+  },
+  {
+   "hex": "B2 00 40",
+   "expect": {
+    "action": "deck.tempo",
+    "deck": 2,
+    "value": 8192
+   }
+  },
+  {
+   "hex": "B2 20 7F",
+   "expect": {
+    "action": "deck.tempo",
+    "deck": 2,
+    "value": 8319
+   }
+  },
+  {
+   "hex": "B6 1F 00",
+   "expect": {
+    "action": "mixer.crossfader",
+    "deck": null,
+    "value": 0
+   }
+  },
+  {
+   "hex": "B6 3F 40",
+   "expect": {
+    "action": "mixer.crossfader",
+    "deck": null,
+    "value": 64
+   }
+  },
+  {
+   "hex": "90 00 7F",
+   "expect": {
+    "action": "groove.drumSwap",
+    "deck": 0,
+    "padIndex": 0,
+    "pressed": true
+   }
+  },
+  {
+   "hex": "90 00 00",
+   "expect": null,
+   "comment": "toggle-type control: release emits no action"
+  },
+  {
+   "hex": "94 21 7F",
+   "expect": {
+    "action": "beatfx.selectHardware",
+    "padIndex": 1,
+    "pressed": true
+   }
+  },
+  {
+   "hex": "94 14 7F",
+   "expect": {
+    "action": "beatfx.route",
+    "padIndex": 5,
+    "pressed": true
+   }
+  },
+  {
+   "hex": "94 47 7F",
+   "expect": {
+    "action": "beatfx.toggle",
+    "pressed": true,
+    "shift": false
+   }
+  },
+  {
+   "hex": "94 47 00",
+   "expect": null
+  },
+  {
+   "hex": "96 00 7F",
+   "expect": {
+    "action": "scfx.toggle",
+    "pressed": true
+   }
+  },
+  {
+   "hex": "99 04 7F",
+   "expect": {
+    "action": "pad.press",
+    "deck": 1,
+    "padMode": 0,
+    "padIndex": 4,
+    "pressed": true
+   }
+  },
+  {
+   "hex": "9A 63 7F",
+   "expect": {
+    "action": "pad.press",
+    "deck": 1,
+    "padMode": 6,
+    "padIndex": 3,
+    "pressed": true,
+    "shift": true
+   }
+  },
+  {
+   "hex": "9E 73 40",
+   "expect": {
+    "action": "pad.press",
+    "deck": 3,
+    "padMode": 7,
+    "padIndex": 3,
+    "pressed": true,
+    "shift": true,
+    "value": 64
+   }
+  },
+  {
+   "hex": "92 6F 7F",
+   "expect": {
+    "action": "pad.mode",
+    "deck": 2,
+    "padMode": 7,
+    "pressed": true,
+    "shift": true
+   }
+  },
+  {
+   "hex": "92 79 7F",
+   "expect": {
+    "action": "pad.modeLongPress",
+    "deck": 2,
+    "padMode": 3,
+    "pressed": true
+   }
+  },
+  {
+   "hex": "92 72 7F",
+   "expect": {
+    "action": "deck.sideSelect",
+    "deck": 2,
+    "pressed": true
+   }
+  },
+  {
+   "hex": "92 3C 7F",
+   "expect": {
+    "action": "deck.sideActive",
+    "deck": 2,
+    "pressed": true
+   }
+  },
+  {
+   "hex": "90 3C 00",
+   "expect": {
+    "action": "deck.sideInactive",
+    "deck": 0,
+    "pressed": false
+   }
+  },
+  {
+   "hex": "B6 40 03",
+   "expect": {
+    "action": "browse.rotate",
+    "delta": 3
+   }
+  },
+  {
+   "hex": "B6 40 7E",
+   "expect": {
+    "action": "browse.rotate",
+    "delta": -2
+   }
+  },
+  {
+   "hex": "96 46 7F",
+   "expect": {
+    "action": "library.loadToDeck",
+    "deck": 0,
+    "pressed": true
+   }
+  },
+  {
+   "hex": "96 61 7F",
+   "expect": {
+    "action": "library.loadToDeck",
+    "deck": 3,
+    "pressed": true,
+    "shift": true
+   }
+  },
+  {
+   "hex": "96 38 7F",
+   "expect": {
+    "action": "browse.tiltUp",
+    "pressed": true
+   }
+  },
+  {
+   "hex": "96 3E 7F",
+   "expect": {
+    "action": "browse.tiltRight",
+    "pressed": true
+   },
+   "comment": "community-observed tilt-right alias (rekordbox) flagged in the profile"
+  }
+ ]
+}

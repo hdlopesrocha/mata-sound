@@ -1,0 +1,2106 @@
+{
+ "source": "AlphaTheta DDJ-GRV6 List of MIDI messages (DDJ-GRV6_MIDI_Message_List_E1.pdf), parsed with pdfplumber. Output-only rows (MIDI-IN \"-\") are excluded.",
+ "count": 300,
+ "messages": [
+  {
+   "channels": "7",
+   "type": "cc",
+   "number": 64,
+   "row": 35,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "cc",
+   "number": 100,
+   "row": 36,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 56,
+   "row": 37,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 57,
+   "row": 38,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 58,
+   "row": 39,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 59,
+   "row": 40,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 60,
+   "row": 41,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 61,
+   "row": 42,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 46,
+   "row": 43,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 63,
+   "row": 44,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 65,
+   "row": 45,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 66,
+   "row": 46,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 53,
+   "row": 47,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 104,
+   "row": 48,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 101,
+   "row": 49,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 102,
+   "row": 50,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 122,
+   "row": 51,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 103,
+   "row": 52,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 54,
+   "row": 56,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 55,
+   "row": 57,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 70,
+   "row": 58,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 88,
+   "row": 59,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 71,
+   "row": 60,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 89,
+   "row": 61,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 72,
+   "row": 62,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 96,
+   "row": 63,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 73,
+   "row": 64,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 97,
+   "row": 65,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 11,
+   "row": 67,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 71,
+   "row": 68,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 12,
+   "row": 69,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 72,
+   "row": 70,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 63,
+   "row": 71,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "cc",
+   "number": 34,
+   "row": 72,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "cc",
+   "number": 35,
+   "row": 73,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "cc",
+   "number": 41,
+   "row": 74,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 54,
+   "row": 75,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 103,
+   "row": 76,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "cc",
+   "number": 33,
+   "row": 77,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "cc",
+   "number": 38,
+   "row": 78,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 64,
+   "row": 79,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 23,
+   "row": 80,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 53,
+   "row": 81,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 104,
+   "row": 82,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 16,
+   "row": 83,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 76,
+   "row": 84,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 20,
+   "row": 85,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 17,
+   "row": 86,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 119,
+   "row": 87,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 77,
+   "row": 88,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 80,
+   "row": 89,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 81,
+   "row": 90,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 97,
+   "row": 91,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 83,
+   "row": 92,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 98,
+   "row": 93,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 61,
+   "row": 94,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 62,
+   "row": 95,
+   "hasOutput": false
+  },
+  {
+   "channels": "1",
+   "type": "note",
+   "number": 114,
+   "row": 96,
+   "hasOutput": false
+  },
+  {
+   "channels": "1",
+   "type": "note",
+   "number": 60,
+   "row": 97,
+   "hasOutput": false
+  },
+  {
+   "channels": "3",
+   "type": "note",
+   "number": 60,
+   "row": 98,
+   "hasOutput": false
+  },
+  {
+   "channels": "1",
+   "type": "note",
+   "number": 115,
+   "row": 99,
+   "hasOutput": false
+  },
+  {
+   "channels": "2",
+   "type": "note",
+   "number": 114,
+   "row": 100,
+   "hasOutput": false
+  },
+  {
+   "channels": "2",
+   "type": "note",
+   "number": 60,
+   "row": 101,
+   "hasOutput": false
+  },
+  {
+   "channels": "4",
+   "type": "note",
+   "number": 60,
+   "row": 102,
+   "hasOutput": false
+  },
+  {
+   "channels": "2",
+   "type": "note",
+   "number": 115,
+   "row": 103,
+   "hasOutput": false
+  },
+  {
+   "channels": "3",
+   "type": "note",
+   "number": 114,
+   "row": 104,
+   "hasOutput": false
+  },
+  {
+   "channels": "3",
+   "type": "note",
+   "number": 115,
+   "row": 107,
+   "hasOutput": false
+  },
+  {
+   "channels": "4",
+   "type": "note",
+   "number": 114,
+   "row": 108,
+   "hasOutput": false
+  },
+  {
+   "channels": "4",
+   "type": "note",
+   "number": 115,
+   "row": 111,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 26,
+   "row": 112,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 96,
+   "row": 113,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "cc",
+   "number": 0,
+   "row": 114,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "cc",
+   "number": 5,
+   "row": 115,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 88,
+   "row": 116,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 92,
+   "row": 117,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 101,
+   "row": 118,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 100,
+   "row": 119,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "cc",
+   "number": 18,
+   "row": 121,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 0,
+   "row": 122,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 44,
+   "row": 123,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 1,
+   "row": 124,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 45,
+   "row": 125,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 2,
+   "row": 126,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 46,
+   "row": 127,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 3,
+   "row": 128,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 47,
+   "row": 129,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 8,
+   "row": 130,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 43,
+   "row": 131,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 4,
+   "row": 132,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 48,
+   "row": 133,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 5,
+   "row": 134,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 49,
+   "row": 135,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 6,
+   "row": 136,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 50,
+   "row": 137,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 7,
+   "row": 138,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 51,
+   "row": 139,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 36,
+   "row": 140,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 38,
+   "row": 141,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 39,
+   "row": 143,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "cc",
+   "number": 31,
+   "row": 144,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 80,
+   "row": 145,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 84,
+   "row": 146,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 81,
+   "row": 147,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 85,
+   "row": 148,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 82,
+   "row": 149,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 83,
+   "row": 150,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "cc",
+   "number": 19,
+   "row": 151,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 102,
+   "row": 152,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 93,
+   "row": 153,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 82,
+   "row": 154,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "cc",
+   "number": 4,
+   "row": 155,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "cc",
+   "number": 7,
+   "row": 156,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "cc",
+   "number": 11,
+   "row": 157,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "cc",
+   "number": 15,
+   "row": 158,
+   "hasOutput": false
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 84,
+   "row": 159,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 57,
+   "row": 160,
+   "hasOutput": true
+  },
+  {
+   "channels": "7",
+   "type": "cc",
+   "number": 8,
+   "row": 161,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 99,
+   "row": 162,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 98,
+   "row": 163,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "cc",
+   "number": 9,
+   "row": 164,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 109,
+   "row": 165,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "cc",
+   "number": 13,
+   "row": 166,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "cc",
+   "number": 12,
+   "row": 167,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "cc",
+   "number": 5,
+   "row": 168,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "cc",
+   "number": 23,
+   "row": 173,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "cc",
+   "number": 24,
+   "row": 174,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "cc",
+   "number": 25,
+   "row": 175,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "cc",
+   "number": 26,
+   "row": 176,
+   "hasOutput": false
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 0,
+   "row": 177,
+   "hasOutput": true
+  },
+  {
+   "channels": "7",
+   "type": "note",
+   "number": 8,
+   "row": 178,
+   "hasOutput": true
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 74,
+   "row": 179,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 102,
+   "row": 180,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 75,
+   "row": 181,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 107,
+   "row": 182,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 32,
+   "row": 183,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 33,
+   "row": 184,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 34,
+   "row": 185,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 35,
+   "row": 186,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 36,
+   "row": 187,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 37,
+   "row": 188,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 38,
+   "row": 189,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 39,
+   "row": 190,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 40,
+   "row": 191,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 41,
+   "row": 192,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 42,
+   "row": 193,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 43,
+   "row": 194,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 44,
+   "row": 195,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 45,
+   "row": 196,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 16,
+   "row": 197,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 24,
+   "row": 198,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 17,
+   "row": 199,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 25,
+   "row": 200,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 18,
+   "row": 201,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 26,
+   "row": 202,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 19,
+   "row": 203,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 27,
+   "row": 204,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 22,
+   "row": 205,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 30,
+   "row": 206,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 20,
+   "row": 207,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 28,
+   "row": 208,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "cc",
+   "number": 2,
+   "row": 209,
+   "hasOutput": false
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 71,
+   "row": 210,
+   "hasOutput": true
+  },
+  {
+   "channels": "5",
+   "type": "note",
+   "number": 67,
+   "row": 211,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 0,
+   "row": 213,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 0,
+   "row": 214,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 16,
+   "row": 215,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 16,
+   "row": 216,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 32,
+   "row": 217,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 32,
+   "row": 218,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 48,
+   "row": 219,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 48,
+   "row": 220,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 64,
+   "row": 221,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 64,
+   "row": 222,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 80,
+   "row": 223,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 80,
+   "row": 224,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 96,
+   "row": 225,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 96,
+   "row": 226,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 112,
+   "row": 227,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 112,
+   "row": 228,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 1,
+   "row": 229,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 1,
+   "row": 230,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 17,
+   "row": 231,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 17,
+   "row": 232,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 33,
+   "row": 233,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 33,
+   "row": 234,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 49,
+   "row": 235,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 49,
+   "row": 236,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 65,
+   "row": 237,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 65,
+   "row": 238,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 81,
+   "row": 239,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 81,
+   "row": 240,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 97,
+   "row": 241,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 97,
+   "row": 242,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 113,
+   "row": 243,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 113,
+   "row": 244,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 2,
+   "row": 245,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 2,
+   "row": 246,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 18,
+   "row": 247,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 18,
+   "row": 248,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 34,
+   "row": 249,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 34,
+   "row": 250,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 50,
+   "row": 251,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 50,
+   "row": 252,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 66,
+   "row": 253,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 66,
+   "row": 254,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 82,
+   "row": 255,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 82,
+   "row": 256,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 98,
+   "row": 257,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 98,
+   "row": 258,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 114,
+   "row": 259,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 114,
+   "row": 260,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 3,
+   "row": 261,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 3,
+   "row": 262,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 19,
+   "row": 263,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 19,
+   "row": 264,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 35,
+   "row": 265,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 35,
+   "row": 266,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 51,
+   "row": 267,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 51,
+   "row": 268,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 67,
+   "row": 269,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 67,
+   "row": 270,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 83,
+   "row": 271,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 83,
+   "row": 272,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 99,
+   "row": 273,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 99,
+   "row": 274,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 115,
+   "row": 275,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 115,
+   "row": 276,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 4,
+   "row": 277,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 4,
+   "row": 278,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 20,
+   "row": 279,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 20,
+   "row": 280,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 36,
+   "row": 281,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 36,
+   "row": 282,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 52,
+   "row": 283,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 52,
+   "row": 284,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 68,
+   "row": 285,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 68,
+   "row": 286,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 84,
+   "row": 287,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 84,
+   "row": 288,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 100,
+   "row": 289,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 100,
+   "row": 290,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 116,
+   "row": 291,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 116,
+   "row": 292,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 5,
+   "row": 296,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 5,
+   "row": 297,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 21,
+   "row": 298,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 21,
+   "row": 299,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 37,
+   "row": 300,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 37,
+   "row": 301,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 53,
+   "row": 302,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 53,
+   "row": 303,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 69,
+   "row": 304,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 69,
+   "row": 305,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 85,
+   "row": 306,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 85,
+   "row": 307,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 101,
+   "row": 308,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 101,
+   "row": 309,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 117,
+   "row": 310,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 117,
+   "row": 311,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 6,
+   "row": 312,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 6,
+   "row": 313,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 22,
+   "row": 314,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 22,
+   "row": 315,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 38,
+   "row": 316,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 38,
+   "row": 317,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 54,
+   "row": 318,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 54,
+   "row": 319,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 70,
+   "row": 320,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 70,
+   "row": 321,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 86,
+   "row": 322,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 86,
+   "row": 323,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 102,
+   "row": 324,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 102,
+   "row": 325,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 118,
+   "row": 326,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 118,
+   "row": 327,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 7,
+   "row": 328,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 7,
+   "row": 329,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 23,
+   "row": 330,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 23,
+   "row": 331,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 39,
+   "row": 332,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 39,
+   "row": 333,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 55,
+   "row": 334,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 55,
+   "row": 335,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 71,
+   "row": 336,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 71,
+   "row": 337,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 87,
+   "row": 338,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 87,
+   "row": 339,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 103,
+   "row": 340,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 103,
+   "row": 341,
+   "hasOutput": true
+  },
+  {
+   "channels": "8/10/12/14",
+   "type": "note",
+   "number": 119,
+   "row": 342,
+   "hasOutput": true
+  },
+  {
+   "channels": "9/11/13/15",
+   "type": "note",
+   "number": 119,
+   "row": 343,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 27,
+   "row": 344,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 105,
+   "row": 345,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 30,
+   "row": 346,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 107,
+   "row": 347,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 32,
+   "row": 348,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 109,
+   "row": 349,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 34,
+   "row": 350,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 111,
+   "row": 351,
+   "hasOutput": true
+  },
+  {
+   "channels": "1/2/3/4",
+   "type": "note",
+   "number": 121,
+   "row": 352,
+   "hasOutput": true
+  }
+ ]
+}

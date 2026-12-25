@@ -1,0 +1,7067 @@
+{
+ "profileId": "grv6-official",
+ "name": "AlphaTheta DDJ-GRV6 (official profile)",
+ "device": {
+  "name": "DDJ-GRV6",
+  "manufacturer": "AlphaTheta",
+  "midiNameHints": [
+   "DDJ-GRV6",
+   "DDJ GRV6",
+   "GRV6"
+  ],
+  "source": "AlphaTheta DDJ-GRV6 List of MIDI messages (DDJ-GRV6_MIDI_Message_List_E1.pdf)",
+  "sourceUrl": "https://downloads.support.alphatheta.com/software_info/dj-controllers/DDJ-GRV6/DDJ-GRV6_MIDI_Message_List_E1.pdf",
+  "accessed": "2026-12-25"
+ },
+ "channelMap": {
+  "deckChannels": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "effect": 4,
+  "unused": 5,
+  "global": 6,
+  "padChannels": [
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14
+  ],
+  "midiOut": 15,
+  "notes": "Channels are 0-based here (MIDI channel = value + 1). Deck 1-4 on channels 1-4; pads on 8/9 (deck 1), 10/11 (deck 2), 12/13 (deck 3), 14/15 (deck 4); MIDI-OUT on channel 16 (0x9F / 0xBF)."
+ },
+ "effectSelectors": [
+  {
+   "position": 0,
+   "hardwareLabel": "DELAY",
+   "effect": "delay"
+  },
+  {
+   "position": 1,
+   "hardwareLabel": "ECHO",
+   "effect": "echo"
+  },
+  {
+   "position": 2,
+   "hardwareLabel": "LOW CUT ECHO",
+   "effect": "lowCutEcho"
+  },
+  {
+   "position": 3,
+   "hardwareLabel": "SPIRAL",
+   "effect": "spiral"
+  },
+  {
+   "position": 4,
+   "hardwareLabel": "HELIX",
+   "effect": "helix"
+  },
+  {
+   "position": 5,
+   "hardwareLabel": "REVERB",
+   "effect": "reverb"
+  },
+  {
+   "position": 6,
+   "hardwareLabel": "FLANGER",
+   "effect": "flanger"
+  },
+  {
+   "position": 7,
+   "hardwareLabel": "PHASER",
+   "effect": "phaser"
+  },
+  {
+   "position": 8,
+   "hardwareLabel": "FILTER",
+   "effect": "filter"
+  },
+  {
+   "position": 9,
+   "hardwareLabel": "TRANS",
+   "effect": "trans"
+  },
+  {
+   "position": 10,
+   "hardwareLabel": "PITCH",
+   "effect": "pitch"
+  },
+  {
+   "position": 11,
+   "hardwareLabel": "ROLL",
+   "effect": "roll"
+  },
+  {
+   "position": 12,
+   "hardwareLabel": "MOBIUS SAW",
+   "effect": "mobiusSaw"
+  },
+  {
+   "position": 13,
+   "hardwareLabel": "MOBIUS TRI",
+   "effect": "mobiusTri"
+  }
+ ],
+ "counts": {
+  "controls": 87,
+  "variants": 316
+ },
+ "controls": [
+  {
+   "id": "B1",
+   "fig": "B1",
+   "name": "SMART ROTARY SELECTOR",
+   "section": "browse",
+   "physical": "Rotary encoder with push and 4-way tilt",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "cc",
+     "number": 64,
+     "interaction": "relative-encoder",
+     "transform": "relative-browse",
+     "action": "browse.rotate"
+    },
+    {
+     "shift": true,
+     "channels": [
+      6
+     ],
+     "type": "cc",
+     "number": 100,
+     "interaction": "relative-encoder",
+     "transform": "relative-browse",
+     "action": "browse.rotate",
+     "description": "With SHIFT: waveform zoom (as on the DDJ-FLX6 family)"
+    },
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 56,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "browse.tiltUp",
+     "description": "Tilt forward"
+    },
+    {
+     "shift": true,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 57,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "browse.tiltUp",
+     "description": "SHIFT + tilt forward"
+    },
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 58,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "browse.tiltDown",
+     "description": "Tilt backward"
+    },
+    {
+     "shift": true,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 59,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "browse.tiltDown",
+     "description": "SHIFT + tilt backward"
+    },
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 60,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "browse.tiltLeft",
+     "description": "Tilt to the left"
+    },
+    {
+     "shift": true,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 61,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "browse.tiltLeft",
+     "description": "SHIFT + tilt left"
+    },
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 46,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "browse.tiltRight",
+     "description": "Tilt to the right"
+    },
+    {
+     "shift": true,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 63,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "browse.tiltRight",
+     "description": "SHIFT + tilt right"
+    },
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 65,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "browse.press",
+     "description": "Press (push) the selector"
+    },
+    {
+     "shift": true,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 66,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "browse.press",
+     "description": "SHIFT + press"
+    },
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 62,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "browse.tiltRight",
+     "description": "Tilt to the right - alias note 0x3E (rekordbox disagreement, community-observed, not in the official PDF)"
+    }
+   ],
+   "notes": "Community note: openDJ/rekordbox report note 0x3E (62) instead of 0x2E (46) for tilt-right; both are mapped (the 62 alias is not in the official PDF)."
+  },
+  {
+   "id": "B2",
+   "fig": "B2",
+   "name": "DISCOVER",
+   "section": "browse",
+   "physical": "Button",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 53,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "browse.discover"
+    },
+    {
+     "shift": true,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 104,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "browse.discover"
+    }
+   ]
+  },
+  {
+   "id": "B3",
+   "fig": "B3",
+   "name": "BACK",
+   "section": "browse",
+   "physical": "Button",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 101,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "browse.back"
+    },
+    {
+     "shift": true,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 102,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "browse.back"
+    }
+   ]
+  },
+  {
+   "id": "B4",
+   "fig": "B4",
+   "name": "VIEW",
+   "section": "browse",
+   "physical": "Button",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 122,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "view.switchLayout"
+    },
+    {
+     "shift": true,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 103,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "view.switchLayout"
+    }
+   ]
+  },
+  {
+   "id": "B5",
+   "fig": "B5",
+   "name": "PREVIEW",
+   "section": "browse",
+   "physical": "Button",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 54,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "library.preview"
+    },
+    {
+     "shift": true,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 55,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "library.preview"
+    }
+   ]
+  },
+  {
+   "id": "B6:1",
+   "fig": "B6:1",
+   "name": "LOAD 1",
+   "section": "browse",
+   "physical": "Track load button",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 70,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "library.loadToDeck",
+     "fixedDeck": 0
+    },
+    {
+     "shift": true,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 88,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "library.loadToDeck",
+     "fixedDeck": 0,
+     "description": "With SHIFT: load and start playing"
+    }
+   ],
+   "notes": "LOAD illumination is a documented MIDI-OUT control (see illumination section)."
+  },
+  {
+   "id": "B6:2",
+   "fig": "B6:2",
+   "name": "LOAD 2",
+   "section": "browse",
+   "physical": "Track load button",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 71,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "library.loadToDeck",
+     "fixedDeck": 1
+    },
+    {
+     "shift": true,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 89,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "library.loadToDeck",
+     "fixedDeck": 1,
+     "description": "With SHIFT: load and start playing"
+    }
+   ],
+   "notes": "LOAD illumination is a documented MIDI-OUT control (see illumination section)."
+  },
+  {
+   "id": "B6:3",
+   "fig": "B6:3",
+   "name": "LOAD 3",
+   "section": "browse",
+   "physical": "Track load button",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 72,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "library.loadToDeck",
+     "fixedDeck": 2
+    },
+    {
+     "shift": true,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 96,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "library.loadToDeck",
+     "fixedDeck": 2,
+     "description": "With SHIFT: load and start playing"
+    }
+   ],
+   "notes": "LOAD illumination is a documented MIDI-OUT control (see illumination section)."
+  },
+  {
+   "id": "B6:4",
+   "fig": "B6:4",
+   "name": "LOAD 4",
+   "section": "browse",
+   "physical": "Track load button",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 73,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "library.loadToDeck",
+     "fixedDeck": 3
+    },
+    {
+     "shift": true,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 97,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "library.loadToDeck",
+     "fixedDeck": 3,
+     "description": "With SHIFT: load and start playing"
+    }
+   ],
+   "notes": "LOAD illumination is a documented MIDI-OUT control (see illumination section)."
+  },
+  {
+   "id": "D1",
+   "fig": "D1",
+   "name": "PLAY/PAUSE",
+   "section": "deck",
+   "physical": "Deck transport button",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 11,
+     "interaction": "button-toggle",
+     "transform": "toggle",
+     "action": "deck.playPause",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 11,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 71,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.censor",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 71,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     },
+     "description": "With SHIFT: reverse roll / censor while held"
+    }
+   ]
+  },
+  {
+   "id": "D2",
+   "fig": "D2",
+   "name": "CUE",
+   "section": "deck",
+   "physical": "Deck cue button",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 12,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.cue",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 12,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 72,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.backToStart",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 72,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     }
+    }
+   ]
+  },
+  {
+   "id": "D3",
+   "fig": "D3",
+   "name": "SHIFT",
+   "section": "deck",
+   "physical": "SHIFT button (per deck side)",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 63,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "internal.shift"
+    }
+   ],
+   "notes": "Tracked per deck channel to resolve SHIFT combinations; no MIDI-OUT is documented."
+  },
+  {
+   "id": "D4",
+   "fig": "D4",
+   "name": "JOG",
+   "section": "deck",
+   "physical": "Jog wheel platter (touch sensitive) and wheel side",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "cc",
+     "number": 34,
+     "interaction": "relative-jog",
+     "transform": "relative-jog",
+     "action": "jog.platter",
+     "condition": "Vinyl on",
+     "description": "Platter rotation while touched / vinyl mode on -> scratch"
+    },
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "cc",
+     "number": 35,
+     "interaction": "relative-jog",
+     "transform": "relative-jog",
+     "action": "jog.platter",
+     "condition": "Vinyl off",
+     "description": "Platter rotation with vinyl mode off -> pitch bend"
+    },
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "cc",
+     "number": 41,
+     "interaction": "relative-jog",
+     "transform": "relative-jog-search",
+     "action": "jog.search",
+     "condition": "SHIFT + platter rotate"
+    },
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 54,
+     "interaction": "touch",
+     "transform": "touch",
+     "action": "jog.touch",
+     "condition": "Platter touch (vinyl on)"
+    },
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 103,
+     "interaction": "touch",
+     "transform": "touch",
+     "action": "jog.touch",
+     "condition": "Platter touch + SHIFT (fast search)"
+    },
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "cc",
+     "number": 33,
+     "interaction": "relative-jog",
+     "transform": "relative-jog",
+     "action": "jog.wheel",
+     "condition": "Wheel side rotate"
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "cc",
+     "number": 38,
+     "interaction": "relative-jog",
+     "transform": "relative-jog-search",
+     "action": "jog.search",
+     "condition": "SHIFT + wheel side rotate"
+    }
+   ],
+   "notes": "JOG indicator illumination (MIDI-OUT ch16 CC0-3) is handled from deck telemetry."
+  },
+  {
+   "id": "D5",
+   "fig": "D5",
+   "name": "SLIP",
+   "section": "deck",
+   "physical": "SLIP button",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 64,
+     "interaction": "button-toggle",
+     "transform": "toggle",
+     "action": "deck.slipToggle",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 64,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 23,
+     "interaction": "button-toggle",
+     "transform": "toggle",
+     "action": "deck.vinylToggle",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 23,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     },
+     "description": "With SHIFT: toggle VINYL mode"
+    }
+   ]
+  },
+  {
+   "id": "D6",
+   "fig": "D6",
+   "name": "QUANTIZE",
+   "section": "deck",
+   "physical": "QUANTIZE button",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 53,
+     "interaction": "button-toggle",
+     "transform": "toggle",
+     "action": "deck.quantizeToggle",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 53,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 104,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.tapTempo",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 104,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     },
+     "description": "With SHIFT: tap tempo for the track beat grid"
+    }
+   ]
+  },
+  {
+   "id": "D7",
+   "fig": "D7",
+   "name": "IN / 4 BEAT",
+   "section": "deck",
+   "physical": "Loop In / 4 Beat Loop button",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 16,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.autoLoop4",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 16,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     },
+     "longPressNumber": 20,
+     "description": "Press: 4-beat auto loop (or exit active loop); long press (note 20): Loop In"
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 76,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.loopIn",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 76,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     },
+     "description": "SHIFT: Loop In"
+    },
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 20,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.loopIn",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 20,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     },
+     "description": "Long press: Loop In"
+    }
+   ]
+  },
+  {
+   "id": "D8",
+   "fig": "D8",
+   "name": "OUT",
+   "section": "deck",
+   "physical": "Loop Out button",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 17,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.loopOut",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 17,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 119,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.loopOutAdjust",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 119,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     },
+     "description": "SHIFT: adjust loop out with the jog wheel"
+    }
+   ]
+  },
+  {
+   "id": "D9",
+   "fig": "D9",
+   "name": "RELOOP / EXIT",
+   "section": "deck",
+   "physical": "Reloop / Exit button",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 77,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.reloopExit"
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 80,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.reloopExit",
+     "description": "SHIFT: reloop and stop"
+    }
+   ]
+  },
+  {
+   "id": "D10",
+   "fig": "D10",
+   "name": "CUE/LOOP CALL \u25c0",
+   "section": "deck",
+   "physical": "Cue/Loop Call left button",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 81,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.loopCallPrev"
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 97,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.loopHalf"
+    }
+   ]
+  },
+  {
+   "id": "D11",
+   "fig": "D11",
+   "name": "CUE/LOOP CALL \u25b6",
+   "section": "deck",
+   "physical": "Cue/Loop Call right button",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 83,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.loopCallNext"
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 98,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.loopDouble"
+    }
+   ]
+  },
+  {
+   "id": "D12",
+   "fig": "D12",
+   "name": "MEMORY",
+   "section": "deck",
+   "physical": "Cue/Loop Memory button",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 61,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.saveLoopMemory"
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 62,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.recallLoopMemory"
+    }
+   ],
+   "notes": "Mapped to Saved Loop memory (store the active loop / recall the last saved loop)."
+  },
+  {
+   "id": "D13",
+   "fig": "D13",
+   "name": "DECK 1",
+   "section": "deck",
+   "physical": "Deck select button (left side: DECK 1/3, right side: DECK 2/4)",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0
+     ],
+     "type": "note",
+     "number": 114,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.sideSelect",
+     "description": "DECK 1 pressed: this side now controls deck 1"
+    },
+    {
+     "shift": false,
+     "channels": [
+      0
+     ],
+     "type": "note",
+     "number": 60,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.sideActive",
+     "valueCondition": "0x7F",
+     "description": "Deck 1 control on (value 0x7F)"
+    },
+    {
+     "shift": false,
+     "channels": [
+      2
+     ],
+     "type": "note",
+     "number": 60,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.sideInactive",
+     "valueCondition": "0x00",
+     "description": "Deck 3 control off (value 0x00)"
+    },
+    {
+     "shift": true,
+     "channels": [
+      0
+     ],
+     "type": "note",
+     "number": 115,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.sideSelect",
+     "description": "SHIFT + DECK 1"
+    }
+   ],
+   "notes": "The controller itself switches the MIDI channel a side sends on; these messages only report the selection."
+  },
+  {
+   "id": "D14",
+   "fig": "D14",
+   "name": "DECK 2",
+   "section": "deck",
+   "physical": "Deck select button (left side: DECK 1/3, right side: DECK 2/4)",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      1
+     ],
+     "type": "note",
+     "number": 114,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.sideSelect",
+     "description": "DECK 2 pressed: this side now controls deck 2"
+    },
+    {
+     "shift": false,
+     "channels": [
+      1
+     ],
+     "type": "note",
+     "number": 60,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.sideActive",
+     "valueCondition": "0x7F",
+     "description": "Deck 2 control on (value 0x7F)"
+    },
+    {
+     "shift": false,
+     "channels": [
+      3
+     ],
+     "type": "note",
+     "number": 60,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.sideInactive",
+     "valueCondition": "0x00",
+     "description": "Deck 4 control off (value 0x00)"
+    },
+    {
+     "shift": true,
+     "channels": [
+      1
+     ],
+     "type": "note",
+     "number": 115,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.sideSelect",
+     "description": "SHIFT + DECK 2"
+    }
+   ],
+   "notes": "The controller itself switches the MIDI channel a side sends on; these messages only report the selection."
+  },
+  {
+   "id": "D15",
+   "fig": "D15",
+   "name": "DECK 3",
+   "section": "deck",
+   "physical": "Deck select button (left side: DECK 1/3, right side: DECK 2/4)",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      2
+     ],
+     "type": "note",
+     "number": 114,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.sideSelect",
+     "description": "DECK 3 pressed: this side now controls deck 3"
+    },
+    {
+     "shift": false,
+     "channels": [
+      2
+     ],
+     "type": "note",
+     "number": 60,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.sideActive",
+     "valueCondition": "0x7F",
+     "description": "Deck 3 control on (value 0x7F)"
+    },
+    {
+     "shift": false,
+     "channels": [
+      0
+     ],
+     "type": "note",
+     "number": 60,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.sideInactive",
+     "valueCondition": "0x00",
+     "description": "Deck 1 control off (value 0x00)"
+    },
+    {
+     "shift": true,
+     "channels": [
+      2
+     ],
+     "type": "note",
+     "number": 115,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.sideSelect",
+     "description": "SHIFT + DECK 3"
+    }
+   ],
+   "notes": "The controller itself switches the MIDI channel a side sends on; these messages only report the selection."
+  },
+  {
+   "id": "D16",
+   "fig": "D16",
+   "name": "DECK 4",
+   "section": "deck",
+   "physical": "Deck select button (left side: DECK 1/3, right side: DECK 2/4)",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      3
+     ],
+     "type": "note",
+     "number": 114,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.sideSelect",
+     "description": "DECK 4 pressed: this side now controls deck 4"
+    },
+    {
+     "shift": false,
+     "channels": [
+      3
+     ],
+     "type": "note",
+     "number": 60,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.sideActive",
+     "valueCondition": "0x7F",
+     "description": "Deck 4 control on (value 0x7F)"
+    },
+    {
+     "shift": false,
+     "channels": [
+      1
+     ],
+     "type": "note",
+     "number": 60,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.sideInactive",
+     "valueCondition": "0x00",
+     "description": "Deck 2 control off (value 0x00)"
+    },
+    {
+     "shift": true,
+     "channels": [
+      3
+     ],
+     "type": "note",
+     "number": 115,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.sideSelect",
+     "description": "SHIFT + DECK 4"
+    }
+   ],
+   "notes": "The controller itself switches the MIDI channel a side sends on; these messages only report the selection."
+  },
+  {
+   "id": "D17",
+   "fig": "D17",
+   "name": "MASTER TEMPO",
+   "section": "deck",
+   "physical": "Master Tempo (key lock) button",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 26,
+     "interaction": "button-toggle",
+     "transform": "toggle",
+     "action": "deck.keyLockToggle",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 26,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 96,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.tempoRange",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 96,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     }
+    }
+   ]
+  },
+  {
+   "id": "D18",
+   "fig": "D18",
+   "name": "TEMPO",
+   "section": "deck",
+   "physical": "Tempo (pitch) fader, 14-bit",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "cc",
+     "number": 0,
+     "interaction": "absolute-fader-14",
+     "transform": "absolute-14-bipolar",
+     "action": "deck.tempo",
+     "lsbNumber": 32
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "cc",
+     "number": 5,
+     "interaction": "absolute-fader-14",
+     "transform": "absolute-14-bipolar",
+     "action": "deck.tempo",
+     "description": "With SHIFT the fader sends CC5/CC37 (still treated as tempo)",
+     "lsbNumber": 37
+    }
+   ]
+  },
+  {
+   "id": "D19",
+   "fig": "D19",
+   "name": "BEAT SYNC",
+   "section": "deck",
+   "physical": "Beat Sync button",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 88,
+     "interaction": "button-toggle",
+     "transform": "toggle",
+     "action": "deck.sync",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 88,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 92,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.syncMaster",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 92,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     },
+     "description": "SHIFT: make this deck the sync leader"
+    }
+   ]
+  },
+  {
+   "id": "D20",
+   "fig": "D20",
+   "name": "KEY SYNC",
+   "section": "deck",
+   "physical": "Key Sync button",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 101,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.keySync",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 101,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 100,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "deck.keyReset",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 100,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     }
+    }
+   ]
+  },
+  {
+   "id": "G1",
+   "fig": "G1",
+   "name": "GAIN (Groove Circuit)",
+   "section": "groove-circuit",
+   "physical": "Groove Circuit GAIN knob, 14-bit (drums stem level)",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "cc",
+     "number": 18,
+     "interaction": "absolute-knob-14",
+     "transform": "absolute-14",
+     "action": "groove.gain",
+     "lsbNumber": 50
+    }
+   ]
+  },
+  {
+   "id": "G2",
+   "fig": "G2",
+   "name": "DRUM SWAP 1",
+   "section": "groove-circuit",
+   "physical": "Groove Circuit DRUM SWAP button",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 0,
+     "interaction": "button-toggle",
+     "transform": "toggle",
+     "action": "groove.drumSwap",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 0,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     },
+     "padIndex": 0
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 44,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "groove.swapShift",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 44,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     },
+     "padIndex": 0
+    }
+   ]
+  },
+  {
+   "id": "G3",
+   "fig": "G3",
+   "name": "DRUM SWAP 2",
+   "section": "groove-circuit",
+   "physical": "Groove Circuit DRUM SWAP button",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 1,
+     "interaction": "button-toggle",
+     "transform": "toggle",
+     "action": "groove.drumSwap",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 1,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     },
+     "padIndex": 1
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 45,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "groove.swapShift",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 45,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     },
+     "padIndex": 1
+    }
+   ]
+  },
+  {
+   "id": "G4",
+   "fig": "G4",
+   "name": "DRUM SWAP 3",
+   "section": "groove-circuit",
+   "physical": "Groove Circuit DRUM SWAP button",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 2,
+     "interaction": "button-toggle",
+     "transform": "toggle",
+     "action": "groove.drumSwap",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 2,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     },
+     "padIndex": 2
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 46,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "groove.swapShift",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 46,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     },
+     "padIndex": 2
+    }
+   ]
+  },
+  {
+   "id": "G5",
+   "fig": "G5",
+   "name": "DRUM SWAP 4",
+   "section": "groove-circuit",
+   "physical": "Groove Circuit DRUM SWAP button",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 3,
+     "interaction": "button-toggle",
+     "transform": "toggle",
+     "action": "groove.drumSwap",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 3,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     },
+     "padIndex": 3
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 47,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "groove.swapShift",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 47,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     },
+     "padIndex": 3
+    }
+   ]
+  },
+  {
+   "id": "G6",
+   "fig": "G6",
+   "name": "CAPTURE",
+   "section": "groove-circuit",
+   "physical": "Groove Circuit CAPTURE button",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 8,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "groove.capture",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 8,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 43,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "groove.captureLength",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 43,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     }
+    }
+   ]
+  },
+  {
+   "id": "G7",
+   "fig": "G7",
+   "name": "DRUM ROLL 1",
+   "section": "groove-circuit",
+   "physical": "Groove Circuit DRUM ROLL button (momentary while held)",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 4,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "groove.drumRoll",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 4,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     },
+     "padIndex": 0
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 48,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "groove.drumTrans",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 48,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     },
+     "padIndex": 0
+    }
+   ]
+  },
+  {
+   "id": "G8",
+   "fig": "G8",
+   "name": "DRUM ROLL 2",
+   "section": "groove-circuit",
+   "physical": "Groove Circuit DRUM ROLL button (momentary while held)",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 5,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "groove.drumRoll",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 5,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     },
+     "padIndex": 1
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 49,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "groove.drumTrans",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 49,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     },
+     "padIndex": 1
+    }
+   ]
+  },
+  {
+   "id": "G9",
+   "fig": "G9",
+   "name": "DRUM ROLL 3",
+   "section": "groove-circuit",
+   "physical": "Groove Circuit DRUM ROLL button (momentary while held)",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 6,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "groove.drumRoll",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 6,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     },
+     "padIndex": 2
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 50,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "groove.drumTrans",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 50,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     },
+     "padIndex": 2
+    }
+   ]
+  },
+  {
+   "id": "G10",
+   "fig": "G10",
+   "name": "DRUM ROLL 4",
+   "section": "groove-circuit",
+   "physical": "Groove Circuit DRUM ROLL button (momentary while held)",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 7,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "groove.drumRoll",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 7,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     },
+     "padIndex": 3
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 51,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "groove.drumTrans",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 51,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     },
+     "padIndex": 3
+    }
+   ]
+  },
+  {
+   "id": "G11",
+   "fig": "G11",
+   "name": "DRUM RELEASE",
+   "section": "groove-circuit",
+   "physical": "Groove Circuit DRUM RELEASE (tilt forward / backward)",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 36,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "groove.drumRelease",
+     "padIndex": 0,
+     "description": "Tilt forward: echo release while held"
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 38,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "groove.drumRelease",
+     "padIndex": 1,
+     "description": "SHIFT + tilt forward: reverb release while held"
+    },
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 36,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "groove.drumRelease",
+     "padIndex": 0,
+     "description": "Tilt backward: echo release while held"
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 39,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "groove.drumRelease",
+     "padIndex": 1,
+     "description": "SHIFT + tilt backward: reverb release while held"
+    }
+   ],
+   "notes": "Tilt forward and backward both send note 36 without SHIFT; the two directions are indistinguishable in MIDI-IN."
+  },
+  {
+   "id": "M1",
+   "fig": "M1",
+   "name": "CROSSFADER",
+   "section": "mixer",
+   "physical": "Crossfader, 14-bit (channel 7)",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "cc",
+     "number": 31,
+     "interaction": "absolute-fader-14",
+     "transform": "absolute-14",
+     "action": "mixer.crossfader",
+     "lsbNumber": 63
+    },
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 80,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "ignored.faderStart",
+     "description": "Crossfader start message (not implemented by this application)"
+    },
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 84,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "ignored.faderStart",
+     "description": "Crossfader start message (not implemented by this application)"
+    },
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 81,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "ignored.faderStart",
+     "description": "Crossfader start message (not implemented by this application)"
+    },
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 85,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "ignored.faderStart",
+     "description": "Crossfader start message (not implemented by this application)"
+    },
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 82,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "ignored.faderStart",
+     "description": "Crossfader start message (not implemented by this application)"
+    },
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 83,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "ignored.faderStart",
+     "description": "Crossfader start message (not implemented by this application)"
+    }
+   ],
+   "notes": "Crossfader start notes 80-85 (PLAY/SYNC/CUE) are recognised and shown in the MIDI monitor but do not trigger playback."
+  },
+  {
+   "id": "M2",
+   "fig": "M2",
+   "name": "CH FADER",
+   "section": "mixer",
+   "physical": "Channel fader, 14-bit (per channel)",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "cc",
+     "number": 19,
+     "interaction": "absolute-fader-14",
+     "transform": "absolute-14",
+     "action": "mixer.channelFader",
+     "lsbNumber": 51
+    },
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 102,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "ignored.faderStart",
+     "description": "Channel fader start message (not implemented by this application)"
+    },
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 93,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "ignored.faderStart",
+     "description": "Channel fader start message (not implemented by this application)"
+    },
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 82,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "ignored.faderStart",
+     "description": "Channel fader start message (not implemented by this application)"
+    }
+   ]
+  },
+  {
+   "id": "M3",
+   "fig": "M3",
+   "name": "TRIM",
+   "section": "mixer",
+   "physical": "Channel trim/gain knob, 14-bit",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "cc",
+     "number": 4,
+     "interaction": "absolute-knob-14",
+     "transform": "absolute-14",
+     "action": "mixer.trim",
+     "lsbNumber": 36
+    }
+   ]
+  },
+  {
+   "id": "M4",
+   "fig": "M4",
+   "name": "EQ HI",
+   "section": "mixer",
+   "physical": "Channel EQ high knob, 14-bit",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "cc",
+     "number": 7,
+     "interaction": "absolute-knob-14",
+     "transform": "absolute-14",
+     "action": "mixer.eqHigh",
+     "lsbNumber": 39
+    }
+   ]
+  },
+  {
+   "id": "M5",
+   "fig": "M5",
+   "name": "EQ MID",
+   "section": "mixer",
+   "physical": "Channel EQ mid knob, 14-bit",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "cc",
+     "number": 11,
+     "interaction": "absolute-knob-14",
+     "transform": "absolute-14",
+     "action": "mixer.eqMid",
+     "lsbNumber": 43
+    }
+   ]
+  },
+  {
+   "id": "M6",
+   "fig": "M6",
+   "name": "EQ LOW",
+   "section": "mixer",
+   "physical": "Channel EQ low knob, 14-bit",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "cc",
+     "number": 15,
+     "interaction": "absolute-knob-14",
+     "transform": "absolute-14",
+     "action": "mixer.eqLow",
+     "lsbNumber": 47
+    }
+   ]
+  },
+  {
+   "id": "M7",
+   "fig": "M7",
+   "name": "CH CUE",
+   "section": "mixer",
+   "physical": "Channel headphone cue button",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 84,
+     "interaction": "button-toggle",
+     "transform": "toggle",
+     "action": "mixer.channelCue",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 84,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 57,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "mixer.channelCue",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 57,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     },
+     "description": "SHIFT: exclusive cue (solo PFL) for this channel"
+    }
+   ]
+  },
+  {
+   "id": "M8",
+   "fig": "M8",
+   "name": "MASTER LEVEL",
+   "section": "mixer",
+   "physical": "Master level knob, 14-bit (channel 7)",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "cc",
+     "number": 8,
+     "interaction": "absolute-knob-14",
+     "transform": "absolute-14",
+     "action": "mixer.masterLevel",
+     "lsbNumber": 40
+    }
+   ]
+  },
+  {
+   "id": "M9",
+   "fig": "M9",
+   "name": "MASTER CUE",
+   "section": "mixer",
+   "physical": "Master cue button (channel 7)",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 99,
+     "interaction": "button-toggle",
+     "transform": "toggle",
+     "action": "mixer.masterCue"
+    },
+    {
+     "shift": true,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 98,
+     "interaction": "button-toggle",
+     "transform": "toggle",
+     "action": "mixer.masterCue"
+    }
+   ]
+  },
+  {
+   "id": "M10",
+   "fig": "M10",
+   "name": "BOOTH LEVEL",
+   "section": "mixer",
+   "physical": "Booth level knob, 14-bit (channel 7)",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "cc",
+     "number": 9,
+     "interaction": "absolute-knob-14",
+     "transform": "absolute-14",
+     "action": "mixer.boothLevel",
+     "lsbNumber": 41
+    }
+   ]
+  },
+  {
+   "id": "M11",
+   "fig": "M11",
+   "name": "MONO/STEREO (Android)",
+   "section": "mixer",
+   "physical": "MONO/STEREO switch (channel 7)",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 109,
+     "interaction": "button-toggle",
+     "transform": "absolute-7",
+     "action": "mixer.monoStereo"
+    }
+   ],
+   "notes": "Official list: STEREO = 0x00, MONO = 0x7F."
+  },
+  {
+   "id": "M12",
+   "fig": "M12",
+   "name": "HEADPHONES LEVEL",
+   "section": "mixer",
+   "physical": "Headphone level knob, 14-bit (channel 7)",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "cc",
+     "number": 13,
+     "interaction": "absolute-knob-14",
+     "transform": "absolute-14",
+     "action": "mixer.headphoneLevel",
+     "lsbNumber": 45
+    }
+   ]
+  },
+  {
+   "id": "M13",
+   "fig": "M13",
+   "name": "HEADPHONES MIX",
+   "section": "mixer",
+   "physical": "Headphone mix knob, 14-bit (channel 7)",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "cc",
+     "number": 12,
+     "interaction": "absolute-knob-14",
+     "transform": "absolute-14",
+     "action": "mixer.headphoneMix",
+     "lsbNumber": 44
+    }
+   ]
+  },
+  {
+   "id": "M14",
+   "fig": "M14",
+   "name": "MIC LEVEL",
+   "section": "mixer",
+   "physical": "Mic level knob, 14-bit (channel 7)",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "cc",
+     "number": 5,
+     "interaction": "absolute-knob-14",
+     "transform": "absolute-14",
+     "action": "mixer.micLevel",
+     "lsbNumber": 37
+    }
+   ],
+   "notes": "Requires enabling a microphone input in Audio Setup; off by default."
+  },
+  {
+   "id": "M15",
+   "fig": "M15",
+   "name": "CH LEVEL METER",
+   "section": "mixer",
+   "physical": "Channel level meter LEDs (MIDI-OUT only)",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "cc",
+     "number": 2,
+     "interaction": "none",
+     "transform": "fixed",
+     "action": "feedback.channelMeter",
+     "inputOnly": false,
+     "outputOnly": true,
+     "feedback": {
+      "type": "cc",
+      "channels": "deck",
+      "number": 2,
+      "valueKind": "range",
+      "note": "0x26-0x40 one green; 0x41-0x56 two greens; 0x57-0x64 one orange + two greens; 0x65-0x76 two oranges + two greens; 0x77-0x7F red + two oranges + two greens"
+     }
+    }
+   ],
+   "notes": "Output-only documented control. Values below 0x26 turn all LEDs off."
+  },
+  {
+   "id": "F1:1",
+   "fig": "F1",
+   "name": "SOUND COLOR FX (CH 1)",
+   "section": "effect",
+   "physical": "Sound Color FX knob (channel 7)",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "cc",
+     "number": 23,
+     "lsbNumber": 55,
+     "interaction": "absolute-knob-14",
+     "transform": "absolute-14",
+     "action": "scfx.knob",
+     "fixedDeck": 0,
+     "description": "SOUND COLOR FX (CH 1)"
+    }
+   ]
+  },
+  {
+   "id": "F1:2",
+   "fig": "F1",
+   "name": "SOUND COLOR FX (CH 2)",
+   "section": "effect",
+   "physical": "Sound Color FX knob (channel 7)",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "cc",
+     "number": 24,
+     "lsbNumber": 56,
+     "interaction": "absolute-knob-14",
+     "transform": "absolute-14",
+     "action": "scfx.knob",
+     "fixedDeck": 1,
+     "description": "SOUND COLOR FX (CH 2)"
+    }
+   ]
+  },
+  {
+   "id": "F1:3",
+   "fig": "F1",
+   "name": "SOUND COLOR FX (CH 3)",
+   "section": "effect",
+   "physical": "Sound Color FX knob (channel 7)",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "cc",
+     "number": 25,
+     "lsbNumber": 57,
+     "interaction": "absolute-knob-14",
+     "transform": "absolute-14",
+     "action": "scfx.knob",
+     "fixedDeck": 2,
+     "description": "SOUND COLOR FX (CH 3)"
+    }
+   ]
+  },
+  {
+   "id": "F1:4",
+   "fig": "F1",
+   "name": "SOUND COLOR FX (CH 4)",
+   "section": "effect",
+   "physical": "Sound Color FX knob (channel 7)",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "cc",
+     "number": 26,
+     "lsbNumber": 58,
+     "interaction": "absolute-knob-14",
+     "transform": "absolute-14",
+     "action": "scfx.knob",
+     "fixedDeck": 3,
+     "description": "SOUND COLOR FX (CH 4)"
+    }
+   ]
+  },
+  {
+   "id": "F2",
+   "fig": "F2",
+   "name": "SOUND COLOR FX ON/OFF",
+   "section": "effect",
+   "physical": "Sound Color FX on/off button (channel 7)",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 0,
+     "interaction": "button-toggle",
+     "transform": "toggle",
+     "action": "scfx.toggle",
+     "feedback": {
+      "type": "note",
+      "channels": [
+       6
+      ],
+      "number": 0,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      6
+     ],
+     "type": "note",
+     "number": 8,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "scfx.nextType",
+     "feedback": {
+      "type": "note",
+      "channels": [
+       6
+      ],
+      "number": 8,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     },
+     "description": "SHIFT: select the next Sound Color FX type"
+    }
+   ]
+  },
+  {
+   "id": "F3",
+   "fig": "F3",
+   "name": "BEAT \u25c0",
+   "section": "effect",
+   "physical": "Beat FX beat length left button (channel 5)",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 74,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "beatfx.beatLeft"
+    },
+    {
+     "shift": true,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 102,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "beatfx.beatLeft",
+     "description": "SHIFT: AUTO beat (reset to 1 beat / master clock)"
+    }
+   ]
+  },
+  {
+   "id": "F4",
+   "fig": "F4",
+   "name": "BEAT \u25b6",
+   "section": "effect",
+   "physical": "Beat FX beat length right button (channel 5)",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 75,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "beatfx.beatRight"
+    },
+    {
+     "shift": true,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 107,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "beatfx.beatRight",
+     "description": "SHIFT: tap tempo for the master beat clock"
+    }
+   ]
+  },
+  {
+   "id": "F5",
+   "fig": "F5",
+   "name": "BEAT FX SELECT",
+   "section": "effect",
+   "physical": "Beat FX effect selector (channel 5)",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 32,
+     "interaction": "absolute-selector",
+     "transform": "selector",
+     "action": "beatfx.selectHardware",
+     "padIndex": 0,
+     "description": "BEAT FX SELECT (DELAY)"
+    },
+    {
+     "shift": false,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 33,
+     "interaction": "absolute-selector",
+     "transform": "selector",
+     "action": "beatfx.selectHardware",
+     "padIndex": 1,
+     "description": "BEAT FX SELECT (ECHO)"
+    },
+    {
+     "shift": false,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 34,
+     "interaction": "absolute-selector",
+     "transform": "selector",
+     "action": "beatfx.selectHardware",
+     "padIndex": 2,
+     "description": "BEAT FX SELECT (LOW CUT ECHO)"
+    },
+    {
+     "shift": false,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 35,
+     "interaction": "absolute-selector",
+     "transform": "selector",
+     "action": "beatfx.selectHardware",
+     "padIndex": 3,
+     "description": "BEAT FX SELECT (SPIRAL)"
+    },
+    {
+     "shift": false,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 36,
+     "interaction": "absolute-selector",
+     "transform": "selector",
+     "action": "beatfx.selectHardware",
+     "padIndex": 4,
+     "description": "BEAT FX SELECT (HELIX)"
+    },
+    {
+     "shift": false,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 37,
+     "interaction": "absolute-selector",
+     "transform": "selector",
+     "action": "beatfx.selectHardware",
+     "padIndex": 5,
+     "description": "BEAT FX SELECT (REVERB)"
+    },
+    {
+     "shift": false,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 38,
+     "interaction": "absolute-selector",
+     "transform": "selector",
+     "action": "beatfx.selectHardware",
+     "padIndex": 6,
+     "description": "BEAT FX SELECT (FLANGER)"
+    },
+    {
+     "shift": false,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 39,
+     "interaction": "absolute-selector",
+     "transform": "selector",
+     "action": "beatfx.selectHardware",
+     "padIndex": 7,
+     "description": "BEAT FX SELECT (PHASER)"
+    },
+    {
+     "shift": false,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 40,
+     "interaction": "absolute-selector",
+     "transform": "selector",
+     "action": "beatfx.selectHardware",
+     "padIndex": 8,
+     "description": "BEAT FX SELECT (FILTER)"
+    },
+    {
+     "shift": false,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 41,
+     "interaction": "absolute-selector",
+     "transform": "selector",
+     "action": "beatfx.selectHardware",
+     "padIndex": 9,
+     "description": "BEAT FX SELECT (TRANS)"
+    },
+    {
+     "shift": false,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 42,
+     "interaction": "absolute-selector",
+     "transform": "selector",
+     "action": "beatfx.selectHardware",
+     "padIndex": 10,
+     "description": "BEAT FX SELECT (PITCH)"
+    },
+    {
+     "shift": false,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 43,
+     "interaction": "absolute-selector",
+     "transform": "selector",
+     "action": "beatfx.selectHardware",
+     "padIndex": 11,
+     "description": "BEAT FX SELECT (ROLL)"
+    },
+    {
+     "shift": false,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 44,
+     "interaction": "absolute-selector",
+     "transform": "selector",
+     "action": "beatfx.selectHardware",
+     "padIndex": 12,
+     "description": "BEAT FX SELECT (MOBIUS SAW)"
+    },
+    {
+     "shift": false,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 45,
+     "interaction": "absolute-selector",
+     "transform": "selector",
+     "action": "beatfx.selectHardware",
+     "padIndex": 13,
+     "description": "BEAT FX SELECT (MOBIUS TRI)"
+    }
+   ],
+   "notes": "The official list documents 14 selector positions as separate notes 32-45."
+  },
+  {
+   "id": "F6",
+   "fig": "F6",
+   "name": "BEAT FX CH SELECT",
+   "section": "effect",
+   "physical": "Beat FX channel select buttons (channel 5)",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 16,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "beatfx.route",
+     "padIndex": 0,
+     "description": "BEAT FX CH SELECT CH 1"
+    },
+    {
+     "shift": true,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 24,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "beatfx.route",
+     "padIndex": 0,
+     "description": "SHIFT + BEAT FX CH SELECT CH 1"
+    },
+    {
+     "shift": false,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 17,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "beatfx.route",
+     "padIndex": 1,
+     "description": "BEAT FX CH SELECT CH 2"
+    },
+    {
+     "shift": true,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 25,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "beatfx.route",
+     "padIndex": 1,
+     "description": "SHIFT + BEAT FX CH SELECT CH 2"
+    },
+    {
+     "shift": false,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 18,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "beatfx.route",
+     "padIndex": 2,
+     "description": "BEAT FX CH SELECT CH 3"
+    },
+    {
+     "shift": true,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 26,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "beatfx.route",
+     "padIndex": 2,
+     "description": "SHIFT + BEAT FX CH SELECT CH 3"
+    },
+    {
+     "shift": false,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 19,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "beatfx.route",
+     "padIndex": 3,
+     "description": "BEAT FX CH SELECT CH 4"
+    },
+    {
+     "shift": true,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 27,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "beatfx.route",
+     "padIndex": 3,
+     "description": "SHIFT + BEAT FX CH SELECT CH 4"
+    },
+    {
+     "shift": false,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 22,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "beatfx.route",
+     "padIndex": 4,
+     "description": "BEAT FX CH SELECT SP (SAMPLER)"
+    },
+    {
+     "shift": true,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 30,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "beatfx.route",
+     "padIndex": 4,
+     "description": "SHIFT + BEAT FX CH SELECT SP (SAMPLER)"
+    },
+    {
+     "shift": false,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 20,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "beatfx.route",
+     "padIndex": 5,
+     "description": "BEAT FX CH SELECT MST (MASTER)"
+    },
+    {
+     "shift": true,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 28,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "beatfx.route",
+     "padIndex": 5,
+     "description": "SHIFT + BEAT FX CH SELECT MST (MASTER)"
+    }
+   ]
+  },
+  {
+   "id": "F7",
+   "fig": "F7",
+   "name": "LEVEL/DEPTH",
+   "section": "effect",
+   "physical": "Beat FX level/depth knob, 14-bit (channel 5)",
+   "feedbackCapability": "none",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      4
+     ],
+     "type": "cc",
+     "number": 2,
+     "interaction": "absolute-knob-14",
+     "transform": "absolute-14",
+     "action": "beatfx.levelDepth",
+     "lsbNumber": 34
+    }
+   ]
+  },
+  {
+   "id": "F8",
+   "fig": "F8",
+   "name": "BEAT FX ON/OFF",
+   "section": "effect",
+   "physical": "Beat FX on/off button (channel 5)",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 71,
+     "interaction": "button-toggle",
+     "transform": "toggle",
+     "action": "beatfx.toggle",
+     "feedback": {
+      "type": "note",
+      "channels": [
+       4
+      ],
+      "number": 71,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      4
+     ],
+     "type": "note",
+     "number": 67,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "beatfx.releaseHold",
+     "feedback": {
+      "type": "note",
+      "channels": [
+       4
+      ],
+      "number": 67,
+      "valueKind": "onoff",
+      "note": "Documented MIDI-OUT in the official list"
+     },
+     "description": "SHIFT: effect release \u2014 stop feeding the effect while held so the tail rings out"
+    }
+   ]
+  },
+  {
+   "id": "F9",
+   "fig": "F9",
+   "name": "BEAT FX Beat indicator",
+   "section": "effect",
+   "physical": "Beat FX beat length indicator LEDs (MIDI-OUT only)",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      4
+     ],
+     "type": "cc",
+     "number": 100,
+     "interaction": "none",
+     "transform": "fixed",
+     "action": "feedback.beatIndicator",
+     "outputOnly": true,
+     "feedback": {
+      "type": "cc",
+      "channels": [
+       4
+      ],
+      "number": 100,
+      "valueKind": "range",
+      "note": "0x03=1/4, 0x04=1/2, 0x21=3/4, 0x05=1, 0x06=2 (light 1 and 4), 0x07=4, 0x08=8, 0x09=16, 0x0A=32"
+     }
+    }
+   ]
+  },
+  {
+   "id": "P1",
+   "fig": "P1",
+   "name": "PAD 1",
+   "section": "pads",
+   "physical": "Performance pad 1 (DECK 1-4, channel 8/9, 10/11, 12/13, 14/15)",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 0,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 0,
+     "padIndex": 0,
+     "condition": "Hot Cue mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 0,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 0,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 0,
+     "padIndex": 0,
+     "condition": "Hot Cue mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 0,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 16,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 1,
+     "padIndex": 0,
+     "condition": "Stems mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 16,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 16,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 1,
+     "padIndex": 0,
+     "condition": "Stems mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 16,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 32,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 2,
+     "padIndex": 0,
+     "condition": "Beat Jump mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 32,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 32,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 2,
+     "padIndex": 0,
+     "condition": "Beat Jump mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 32,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 48,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 3,
+     "padIndex": 0,
+     "condition": "Sampler mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 48,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 48,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 3,
+     "padIndex": 0,
+     "condition": "Sampler mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 48,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 64,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 4,
+     "padIndex": 0,
+     "condition": "Keyboard mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 64,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 64,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 4,
+     "padIndex": 0,
+     "condition": "Keyboard mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 64,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 80,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 5,
+     "padIndex": 0,
+     "condition": "Pad FX mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 80,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 80,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 5,
+     "padIndex": 0,
+     "condition": "Pad FX mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 80,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 96,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 6,
+     "padIndex": 0,
+     "condition": "Beat Loop mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 96,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 96,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 6,
+     "padIndex": 0,
+     "condition": "Beat Loop mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 96,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 112,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 7,
+     "padIndex": 0,
+     "condition": "Key Shift mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 112,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 112,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 7,
+     "padIndex": 0,
+     "condition": "Key Shift mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 112,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    }
+   ],
+   "notes": "Pad notes encode the active pad mode in the upper nibble (mode * 16 + pad). The shift channel selects the SHIFT variant of the same mode."
+  },
+  {
+   "id": "P2",
+   "fig": "P2",
+   "name": "PAD 2",
+   "section": "pads",
+   "physical": "Performance pad 2 (DECK 1-4, channel 8/9, 10/11, 12/13, 14/15)",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 1,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 0,
+     "padIndex": 1,
+     "condition": "Hot Cue mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 1,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 1,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 0,
+     "padIndex": 1,
+     "condition": "Hot Cue mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 1,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 17,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 1,
+     "padIndex": 1,
+     "condition": "Stems mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 17,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 17,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 1,
+     "padIndex": 1,
+     "condition": "Stems mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 17,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 33,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 2,
+     "padIndex": 1,
+     "condition": "Beat Jump mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 33,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 33,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 2,
+     "padIndex": 1,
+     "condition": "Beat Jump mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 33,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 49,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 3,
+     "padIndex": 1,
+     "condition": "Sampler mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 49,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 49,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 3,
+     "padIndex": 1,
+     "condition": "Sampler mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 49,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 65,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 4,
+     "padIndex": 1,
+     "condition": "Keyboard mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 65,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 65,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 4,
+     "padIndex": 1,
+     "condition": "Keyboard mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 65,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 81,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 5,
+     "padIndex": 1,
+     "condition": "Pad FX mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 81,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 81,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 5,
+     "padIndex": 1,
+     "condition": "Pad FX mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 81,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 97,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 6,
+     "padIndex": 1,
+     "condition": "Beat Loop mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 97,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 97,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 6,
+     "padIndex": 1,
+     "condition": "Beat Loop mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 97,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 113,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 7,
+     "padIndex": 1,
+     "condition": "Key Shift mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 113,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 113,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 7,
+     "padIndex": 1,
+     "condition": "Key Shift mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 113,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    }
+   ],
+   "notes": "Pad notes encode the active pad mode in the upper nibble (mode * 16 + pad). The shift channel selects the SHIFT variant of the same mode."
+  },
+  {
+   "id": "P3",
+   "fig": "P3",
+   "name": "PAD 3",
+   "section": "pads",
+   "physical": "Performance pad 3 (DECK 1-4, channel 8/9, 10/11, 12/13, 14/15)",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 2,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 0,
+     "padIndex": 2,
+     "condition": "Hot Cue mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 2,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 2,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 0,
+     "padIndex": 2,
+     "condition": "Hot Cue mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 2,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 18,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 1,
+     "padIndex": 2,
+     "condition": "Stems mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 18,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 18,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 1,
+     "padIndex": 2,
+     "condition": "Stems mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 18,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 34,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 2,
+     "padIndex": 2,
+     "condition": "Beat Jump mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 34,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 34,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 2,
+     "padIndex": 2,
+     "condition": "Beat Jump mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 34,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 50,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 3,
+     "padIndex": 2,
+     "condition": "Sampler mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 50,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 50,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 3,
+     "padIndex": 2,
+     "condition": "Sampler mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 50,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 66,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 4,
+     "padIndex": 2,
+     "condition": "Keyboard mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 66,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 66,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 4,
+     "padIndex": 2,
+     "condition": "Keyboard mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 66,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 82,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 5,
+     "padIndex": 2,
+     "condition": "Pad FX mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 82,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 82,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 5,
+     "padIndex": 2,
+     "condition": "Pad FX mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 82,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 98,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 6,
+     "padIndex": 2,
+     "condition": "Beat Loop mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 98,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 98,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 6,
+     "padIndex": 2,
+     "condition": "Beat Loop mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 98,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 114,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 7,
+     "padIndex": 2,
+     "condition": "Key Shift mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 114,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 114,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 7,
+     "padIndex": 2,
+     "condition": "Key Shift mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 114,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    }
+   ],
+   "notes": "Pad notes encode the active pad mode in the upper nibble (mode * 16 + pad). The shift channel selects the SHIFT variant of the same mode."
+  },
+  {
+   "id": "P4",
+   "fig": "P4",
+   "name": "PAD 4",
+   "section": "pads",
+   "physical": "Performance pad 4 (DECK 1-4, channel 8/9, 10/11, 12/13, 14/15)",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 3,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 0,
+     "padIndex": 3,
+     "condition": "Hot Cue mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 3,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 3,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 0,
+     "padIndex": 3,
+     "condition": "Hot Cue mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 3,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 19,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 1,
+     "padIndex": 3,
+     "condition": "Stems mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 19,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 19,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 1,
+     "padIndex": 3,
+     "condition": "Stems mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 19,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 35,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 2,
+     "padIndex": 3,
+     "condition": "Beat Jump mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 35,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 35,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 2,
+     "padIndex": 3,
+     "condition": "Beat Jump mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 35,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 51,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 3,
+     "padIndex": 3,
+     "condition": "Sampler mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 51,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 51,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 3,
+     "padIndex": 3,
+     "condition": "Sampler mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 51,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 67,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 4,
+     "padIndex": 3,
+     "condition": "Keyboard mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 67,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 67,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 4,
+     "padIndex": 3,
+     "condition": "Keyboard mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 67,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 83,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 5,
+     "padIndex": 3,
+     "condition": "Pad FX mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 83,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 83,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 5,
+     "padIndex": 3,
+     "condition": "Pad FX mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 83,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 99,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 6,
+     "padIndex": 3,
+     "condition": "Beat Loop mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 99,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 99,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 6,
+     "padIndex": 3,
+     "condition": "Beat Loop mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 99,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 115,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 7,
+     "padIndex": 3,
+     "condition": "Key Shift mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 115,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 115,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 7,
+     "padIndex": 3,
+     "condition": "Key Shift mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 115,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    }
+   ],
+   "notes": "Pad notes encode the active pad mode in the upper nibble (mode * 16 + pad). The shift channel selects the SHIFT variant of the same mode."
+  },
+  {
+   "id": "P5",
+   "fig": "P5",
+   "name": "PAD 5",
+   "section": "pads",
+   "physical": "Performance pad 5 (DECK 1-4, channel 8/9, 10/11, 12/13, 14/15)",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 4,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 0,
+     "padIndex": 4,
+     "condition": "Hot Cue mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 4,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 4,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 0,
+     "padIndex": 4,
+     "condition": "Hot Cue mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 4,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 20,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 1,
+     "padIndex": 4,
+     "condition": "Stems mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 20,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 20,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 1,
+     "padIndex": 4,
+     "condition": "Stems mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 20,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 36,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 2,
+     "padIndex": 4,
+     "condition": "Beat Jump mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 36,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 36,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 2,
+     "padIndex": 4,
+     "condition": "Beat Jump mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 36,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 52,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 3,
+     "padIndex": 4,
+     "condition": "Sampler mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 52,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 52,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 3,
+     "padIndex": 4,
+     "condition": "Sampler mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 52,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 68,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 4,
+     "padIndex": 4,
+     "condition": "Keyboard mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 68,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 68,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 4,
+     "padIndex": 4,
+     "condition": "Keyboard mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 68,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 84,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 5,
+     "padIndex": 4,
+     "condition": "Pad FX mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 84,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 84,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 5,
+     "padIndex": 4,
+     "condition": "Pad FX mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 84,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 100,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 6,
+     "padIndex": 4,
+     "condition": "Beat Loop mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 100,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 100,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 6,
+     "padIndex": 4,
+     "condition": "Beat Loop mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 100,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 116,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 7,
+     "padIndex": 4,
+     "condition": "Key Shift mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 116,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 116,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 7,
+     "padIndex": 4,
+     "condition": "Key Shift mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 116,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    }
+   ],
+   "notes": "Pad notes encode the active pad mode in the upper nibble (mode * 16 + pad). The shift channel selects the SHIFT variant of the same mode."
+  },
+  {
+   "id": "P6",
+   "fig": "P6",
+   "name": "PAD 6",
+   "section": "pads",
+   "physical": "Performance pad 6 (DECK 1-4, channel 8/9, 10/11, 12/13, 14/15)",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 5,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 0,
+     "padIndex": 5,
+     "condition": "Hot Cue mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 5,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 5,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 0,
+     "padIndex": 5,
+     "condition": "Hot Cue mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 5,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 21,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 1,
+     "padIndex": 5,
+     "condition": "Stems mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 21,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 21,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 1,
+     "padIndex": 5,
+     "condition": "Stems mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 21,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 37,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 2,
+     "padIndex": 5,
+     "condition": "Beat Jump mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 37,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 37,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 2,
+     "padIndex": 5,
+     "condition": "Beat Jump mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 37,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 53,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 3,
+     "padIndex": 5,
+     "condition": "Sampler mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 53,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 53,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 3,
+     "padIndex": 5,
+     "condition": "Sampler mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 53,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 69,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 4,
+     "padIndex": 5,
+     "condition": "Keyboard mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 69,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 69,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 4,
+     "padIndex": 5,
+     "condition": "Keyboard mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 69,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 85,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 5,
+     "padIndex": 5,
+     "condition": "Pad FX mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 85,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 85,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 5,
+     "padIndex": 5,
+     "condition": "Pad FX mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 85,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 101,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 6,
+     "padIndex": 5,
+     "condition": "Beat Loop mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 101,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 101,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 6,
+     "padIndex": 5,
+     "condition": "Beat Loop mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 101,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 117,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 7,
+     "padIndex": 5,
+     "condition": "Key Shift mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 117,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 117,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 7,
+     "padIndex": 5,
+     "condition": "Key Shift mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 117,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    }
+   ],
+   "notes": "Pad notes encode the active pad mode in the upper nibble (mode * 16 + pad). The shift channel selects the SHIFT variant of the same mode."
+  },
+  {
+   "id": "P7",
+   "fig": "P7",
+   "name": "PAD 7",
+   "section": "pads",
+   "physical": "Performance pad 7 (DECK 1-4, channel 8/9, 10/11, 12/13, 14/15)",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 6,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 0,
+     "padIndex": 6,
+     "condition": "Hot Cue mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 6,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 6,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 0,
+     "padIndex": 6,
+     "condition": "Hot Cue mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 6,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 22,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 1,
+     "padIndex": 6,
+     "condition": "Stems mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 22,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 22,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 1,
+     "padIndex": 6,
+     "condition": "Stems mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 22,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 38,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 2,
+     "padIndex": 6,
+     "condition": "Beat Jump mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 38,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 38,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 2,
+     "padIndex": 6,
+     "condition": "Beat Jump mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 38,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 54,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 3,
+     "padIndex": 6,
+     "condition": "Sampler mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 54,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 54,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 3,
+     "padIndex": 6,
+     "condition": "Sampler mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 54,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 70,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 4,
+     "padIndex": 6,
+     "condition": "Keyboard mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 70,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 70,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 4,
+     "padIndex": 6,
+     "condition": "Keyboard mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 70,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 86,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 5,
+     "padIndex": 6,
+     "condition": "Pad FX mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 86,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 86,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 5,
+     "padIndex": 6,
+     "condition": "Pad FX mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 86,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 102,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 6,
+     "padIndex": 6,
+     "condition": "Beat Loop mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 102,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 102,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 6,
+     "padIndex": 6,
+     "condition": "Beat Loop mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 102,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 118,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 7,
+     "padIndex": 6,
+     "condition": "Key Shift mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 118,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 118,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 7,
+     "padIndex": 6,
+     "condition": "Key Shift mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 118,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    }
+   ],
+   "notes": "Pad notes encode the active pad mode in the upper nibble (mode * 16 + pad). The shift channel selects the SHIFT variant of the same mode."
+  },
+  {
+   "id": "P8",
+   "fig": "P8",
+   "name": "PAD 8",
+   "section": "pads",
+   "physical": "Performance pad 8 (DECK 1-4, channel 8/9, 10/11, 12/13, 14/15)",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 7,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 0,
+     "padIndex": 7,
+     "condition": "Hot Cue mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 7,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 7,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 0,
+     "padIndex": 7,
+     "condition": "Hot Cue mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 7,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 23,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 1,
+     "padIndex": 7,
+     "condition": "Stems mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 23,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 23,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 1,
+     "padIndex": 7,
+     "condition": "Stems mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 23,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 39,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 2,
+     "padIndex": 7,
+     "condition": "Beat Jump mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 39,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 39,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 2,
+     "padIndex": 7,
+     "condition": "Beat Jump mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 39,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 55,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 3,
+     "padIndex": 7,
+     "condition": "Sampler mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 55,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 55,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 3,
+     "padIndex": 7,
+     "condition": "Sampler mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 55,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 71,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 4,
+     "padIndex": 7,
+     "condition": "Keyboard mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 71,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 71,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 4,
+     "padIndex": 7,
+     "condition": "Keyboard mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 71,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 87,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 5,
+     "padIndex": 7,
+     "condition": "Pad FX mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 87,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 87,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 5,
+     "padIndex": 7,
+     "condition": "Pad FX mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 87,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 103,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 6,
+     "padIndex": 7,
+     "condition": "Beat Loop mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 103,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 103,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 6,
+     "padIndex": 7,
+     "condition": "Beat Loop mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 103,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      7,
+      9,
+      11,
+      13
+     ],
+     "type": "note",
+     "number": 119,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 7,
+     "padIndex": 7,
+     "condition": "Key Shift mode",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 119,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "type": "note",
+     "number": 119,
+     "interaction": "pad",
+     "transform": "momentary",
+     "action": "pad.press",
+     "padMode": 7,
+     "padIndex": 7,
+     "condition": "Key Shift mode + SHIFT",
+     "feedback": {
+      "type": "note",
+      "channels": "pad",
+      "number": 119,
+      "valueKind": "onoff",
+      "note": "Documented pad LED echo (9p)"
+     }
+    }
+   ],
+   "notes": "Pad notes encode the active pad mode in the upper nibble (mode * 16 + pad). The shift channel selects the SHIFT variant of the same mode."
+  },
+  {
+   "id": "P9",
+   "fig": "P9",
+   "name": "HOT CUE MODE",
+   "section": "pads",
+   "physical": "Performance pad mode button (per deck)",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 27,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "pad.mode",
+     "padMode": 0,
+     "description": "Hot Cue",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 27,
+      "valueKind": "onoff",
+      "note": "Documented LED echo"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 105,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "pad.mode",
+     "padMode": 4,
+     "description": "Keyboard (SHIFT)",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 105,
+      "valueKind": "onoff",
+      "note": "Documented LED echo"
+     }
+    }
+   ]
+  },
+  {
+   "id": "P10",
+   "fig": "P10",
+   "name": "STEMS MODE",
+   "section": "pads",
+   "physical": "Performance pad mode button (per deck)",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 30,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "pad.mode",
+     "padMode": 1,
+     "description": "Stems",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 30,
+      "valueKind": "onoff",
+      "note": "Documented LED echo"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 107,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "pad.mode",
+     "padMode": 5,
+     "description": "Pad FX (SHIFT)",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 107,
+      "valueKind": "onoff",
+      "note": "Documented LED echo"
+     }
+    }
+   ]
+  },
+  {
+   "id": "P11",
+   "fig": "P11",
+   "name": "BEAT JUMP MODE",
+   "section": "pads",
+   "physical": "Performance pad mode button (per deck)",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 32,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "pad.mode",
+     "padMode": 2,
+     "description": "Beat Jump",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 32,
+      "valueKind": "onoff",
+      "note": "Documented LED echo"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 109,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "pad.mode",
+     "padMode": 6,
+     "description": "Beat Loop (SHIFT)",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 109,
+      "valueKind": "onoff",
+      "note": "Documented LED echo"
+     }
+    }
+   ]
+  },
+  {
+   "id": "P12",
+   "fig": "P12",
+   "name": "SAMPLER MODE",
+   "section": "pads",
+   "physical": "Performance pad mode button (per deck)",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 34,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "pad.mode",
+     "padMode": 3,
+     "description": "Sampler",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 34,
+      "valueKind": "onoff",
+      "note": "Documented LED echo"
+     }
+    },
+    {
+     "shift": true,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 111,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "pad.mode",
+     "padMode": 7,
+     "description": "Key Shift (SHIFT)",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 111,
+      "valueKind": "onoff",
+      "note": "Documented LED echo"
+     }
+    },
+    {
+     "shift": false,
+     "channels": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "note",
+     "number": 121,
+     "interaction": "button-push",
+     "transform": "momentary",
+     "action": "pad.modeLongPress",
+     "padMode": 3,
+     "description": "Long press of SAMPLER MODE",
+     "feedback": {
+      "type": "note",
+      "channels": "deck",
+      "number": 121,
+      "valueKind": "onoff",
+      "note": "Documented LED echo"
+     }
+    }
+   ]
+  },
+  {
+   "id": "LOAD_ILLUM:1",
+   "fig": "LOAD",
+   "name": "LOAD (DECK 1) illumination",
+   "section": "illumination",
+   "physical": "Track load button LED",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      15
+     ],
+     "type": "note",
+     "number": 0,
+     "interaction": "none",
+     "transform": "fixed",
+     "action": "feedback.loadIllumination",
+     "outputOnly": true,
+     "feedback": {
+      "type": "note",
+      "channels": [
+       15
+      ],
+      "number": 0,
+      "valueKind": "onoff",
+      "note": "OFF=0x00, ON=0x7F"
+     }
+    }
+   ]
+  },
+  {
+   "id": "LOAD_ILLUM:2",
+   "fig": "LOAD",
+   "name": "LOAD (DECK 2) illumination",
+   "section": "illumination",
+   "physical": "Track load button LED",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      15
+     ],
+     "type": "note",
+     "number": 1,
+     "interaction": "none",
+     "transform": "fixed",
+     "action": "feedback.loadIllumination",
+     "outputOnly": true,
+     "feedback": {
+      "type": "note",
+      "channels": [
+       15
+      ],
+      "number": 1,
+      "valueKind": "onoff",
+      "note": "OFF=0x00, ON=0x7F"
+     }
+    }
+   ]
+  },
+  {
+   "id": "LOAD_ILLUM:3",
+   "fig": "LOAD",
+   "name": "LOAD (DECK 3) illumination",
+   "section": "illumination",
+   "physical": "Track load button LED",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      15
+     ],
+     "type": "note",
+     "number": 2,
+     "interaction": "none",
+     "transform": "fixed",
+     "action": "feedback.loadIllumination",
+     "outputOnly": true,
+     "feedback": {
+      "type": "note",
+      "channels": [
+       15
+      ],
+      "number": 2,
+      "valueKind": "onoff",
+      "note": "OFF=0x00, ON=0x7F"
+     }
+    }
+   ]
+  },
+  {
+   "id": "LOAD_ILLUM:4",
+   "fig": "LOAD",
+   "name": "LOAD (DECK 4) illumination",
+   "section": "illumination",
+   "physical": "Track load button LED",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      15
+     ],
+     "type": "note",
+     "number": 3,
+     "interaction": "none",
+     "transform": "fixed",
+     "action": "feedback.loadIllumination",
+     "outputOnly": true,
+     "feedback": {
+      "type": "note",
+      "channels": [
+       15
+      ],
+      "number": 3,
+      "valueKind": "onoff",
+      "note": "OFF=0x00, ON=0x7F"
+     }
+    }
+   ]
+  },
+  {
+   "id": "JOG_IND:1",
+   "fig": "JOG",
+   "name": "JOG indicator (DECK 1)",
+   "section": "illumination",
+   "physical": "Jog wheel ring indicator LEDs",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      15
+     ],
+     "type": "cc",
+     "number": 0,
+     "interaction": "none",
+     "transform": "fixed",
+     "action": "feedback.jogIndicator",
+     "outputOnly": true,
+     "feedback": {
+      "type": "cc",
+      "channels": [
+       15
+      ],
+      "number": 0,
+      "valueKind": "range",
+      "note": "hh : 0x00-0x48"
+     }
+    }
+   ]
+  },
+  {
+   "id": "JOG_IND:2",
+   "fig": "JOG",
+   "name": "JOG indicator (DECK 2)",
+   "section": "illumination",
+   "physical": "Jog wheel ring indicator LEDs",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      15
+     ],
+     "type": "cc",
+     "number": 1,
+     "interaction": "none",
+     "transform": "fixed",
+     "action": "feedback.jogIndicator",
+     "outputOnly": true,
+     "feedback": {
+      "type": "cc",
+      "channels": [
+       15
+      ],
+      "number": 1,
+      "valueKind": "range",
+      "note": "hh : 0x00-0x48"
+     }
+    }
+   ]
+  },
+  {
+   "id": "JOG_IND:3",
+   "fig": "JOG",
+   "name": "JOG indicator (DECK 3)",
+   "section": "illumination",
+   "physical": "Jog wheel ring indicator LEDs",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      15
+     ],
+     "type": "cc",
+     "number": 2,
+     "interaction": "none",
+     "transform": "fixed",
+     "action": "feedback.jogIndicator",
+     "outputOnly": true,
+     "feedback": {
+      "type": "cc",
+      "channels": [
+       15
+      ],
+      "number": 2,
+      "valueKind": "range",
+      "note": "hh : 0x00-0x48"
+     }
+    }
+   ]
+  },
+  {
+   "id": "JOG_IND:4",
+   "fig": "JOG",
+   "name": "JOG indicator (DECK 4)",
+   "section": "illumination",
+   "physical": "Jog wheel ring indicator LEDs",
+   "feedbackCapability": "documented",
+   "variants": [
+    {
+     "shift": false,
+     "channels": [
+      15
+     ],
+     "type": "cc",
+     "number": 3,
+     "interaction": "none",
+     "transform": "fixed",
+     "action": "feedback.jogIndicator",
+     "outputOnly": true,
+     "feedback": {
+      "type": "cc",
+      "channels": [
+       15
+      ],
+      "number": 3,
+      "valueKind": "range",
+      "note": "hh : 0x00-0x48"
+     }
+    }
+   ]
+  }
+ ]
+}
