@@ -49,7 +49,7 @@ const render = () => {
     visibleSec: WAVEFORM_BASE_WINDOW_SEC / dj.systemStore.settings.waveformZoom,
     accent: `var(--deck-${'abcd'[props.deckId]})`,
     hotCues: deck.hotCues,
-    loop: { active: deck.loop.active, start: deck.loop.start, end: deck.loop.end, pendingIn: deck.loop.pendingIn },
+    loop: { active: deck.loop.active, start: deck.loop.start, end: deck.loop.end, pendingIn: deck.loop.pendingIn, auto: deck.loop.auto },
     cuePoint: deck.cuePoint,
   })
 }

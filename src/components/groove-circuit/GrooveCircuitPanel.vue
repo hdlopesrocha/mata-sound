@@ -21,12 +21,7 @@ const toggleMulti = () => {
   gs.value.swapMulti = !gs.value.swapMulti
 }
 const cycleCapture = () => {
-  const order = [1, 2, 4, 8]
-  const idx = order.indexOf(gs.value.captureBars)
-  gs.value.captureBars = order[(idx + 1) % order.length]
-  dj.grooveCaptureLength // keeps type-checked reference; real change applied below
-  // Apply new length to the worklet
-  dj.engine.grooves[target.value]?.captureBars(gs.value.captureBars)
+  dj.grooveCaptureLength(target.value)
 }
 </script>
 
@@ -66,8 +61,10 @@ const cycleCapture = () => {
       <div class="capture-group">
         <button
           class="cap-btn"
-          :class="{ on: gs.captureActive }"
-          data-tip="CAPTURE: grab the last bars of this deck's Groove output and loop them in place. Press again to return to live playback."
+          :class="{ on: gs.captureActive, blink: gs.captureActive }"
+          :aria-pressed="gs.captureActive"
+          :data-capture-active="gs.captureActive ? 'true' : 'false'"
+          data-tip="CAPTURE: extract the last bars of this deck's drums layer into a reusable loop for the top-section DRUM SWAP slots and preview it in place. Press again to stop the preview loop. Blinks while active."
           @click="dj.grooveCapture(target)"
         >
           <Icon name="record" :size="11" />
@@ -103,6 +100,6 @@ const cycleCapture = () => {
 .mini:hover { color: var(--text-0); border-color: var(--line-strong); }
 .mini.on { color: var(--accent); border-color: rgba(35, 213, 255, 0.55); background: rgba(35, 213, 255, 0.12); }
 .cap-btn { height: 21px; padding: 0 8px; font-size: 9px; font-weight: 800; letter-spacing: 0.05em; border-radius: 5px; border: 1px solid rgba(255, 77, 90, 0.45); background: rgba(255, 77, 90, 0.1); color: #ff9ba3; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-.cap-btn.on { background: rgba(255, 77, 90, 0.28); color: #fff; border-color: #ff4d5a; box-shadow: 0 0 12px rgba(255, 77, 90, 0.35); animation: pulse 1.2s infinite; }
+.cap-btn.on { background: rgba(255, 77, 90, 0.28); color: #fff; border-color: #ff4d5a; box-shadow: 0 0 12px rgba(255, 77, 90, 0.35); }
 .groove-body { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; padding: 6px 8px 8px; flex: 1 1 auto; min-height: 0; }
 </style>

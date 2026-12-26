@@ -13,7 +13,7 @@ export interface WaveformDrawOptions {
   accent: string
   hotCues: Array<HotCue | null>
   cuePoint: number
-  loop: { active: boolean; start: number; end: number; pendingIn: number | null }
+  loop: { active: boolean; start: number; end: number; pendingIn: number | null; auto?: boolean }
   showGrid: boolean
   vinylTouched?: boolean
   emptyLabel?: string
@@ -152,13 +152,20 @@ export function drawWaveform(
       ctx.font = '700 9px Inter, system-ui, sans-serif'
       ctx.textAlign = 'left'
       ctx.textBaseline = 'top'
-      ctx.fillText('LOOP', Math.max(4, Math.min(width - 34, x0 + 4)), PAD_TOP - 9)
+      ctx.fillText(loop.auto ? 'AUTO LOOP' : 'LOOP', Math.max(4, Math.min(width - 60, x0 + 4)), PAD_TOP - 9)
     }
   }
   if (loop.pendingIn !== null) {
+    // Pending manual IN: marker + label only (no shaded loop region until OUT is pressed).
     const x = timeToX(loop.pendingIn)
-    ctx.fillStyle = 'rgba(255, 176, 32, 0.85)'
+    ctx.fillStyle = 'rgba(255, 176, 32, 0.9)'
     ctx.fillRect(x - 1, PAD_TOP - 8, 2, height - PAD_TOP + 8)
+    if (x >= -20 && x <= width + 20) {
+      ctx.font = '700 9px Inter, system-ui, sans-serif'
+      ctx.textAlign = 'left'
+      ctx.textBaseline = 'top'
+      ctx.fillText('IN', Math.max(4, Math.min(width - 16, x + 4)), PAD_TOP - 9)
+    }
   }
 
   // --- Waveform (real peaks, aggregated per pixel column)
@@ -267,7 +274,7 @@ export interface OverviewDrawOptions {
   visibleSec: number
   accent: string
   hotCues: Array<HotCue | null>
-  loop: { active: boolean; start: number; end: number; pendingIn: number | null }
+  loop: { active: boolean; start: number; end: number; pendingIn: number | null; auto?: boolean }
   cuePoint: number
 }
 
@@ -333,6 +340,13 @@ export function drawOverview(
     ctx.fillStyle = '#ffb020'
     ctx.fillRect(x0, 0, 1.5, height)
     ctx.fillRect(x1 - 1.5, 0, 1.5, height)
+  } else if (opts.loop.pendingIn !== null) {
+    // Pending manual IN point (not yet an active loop).
+    const x = (opts.loop.pendingIn / opts.duration) * width
+    ctx.fillStyle = '#ffb020'
+    ctx.fillRect(x - 1, 0, 2, height)
+    ctx.fillStyle = 'rgba(255, 176, 32, 0.35)'
+    ctx.fillRect(x - 3, 0, 6, 3)
   }
   // Hot cues (all eight markers visible on the overview strip)
   ctx.textAlign = 'center'

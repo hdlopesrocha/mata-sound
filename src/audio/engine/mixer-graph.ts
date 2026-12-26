@@ -63,7 +63,9 @@ export class MixerGraph {
   private readonly masterAnalyser: AnalyserNode
   private readonly headAnalyser: AnalyserNode
   private readonly boothAnalyser: AnalyserNode
-  private readonly timeBuf = new Float32Array(1024)
+  /** 2048-point analyser frames: shared by level metering and visual band analysis. */
+  static readonly ANALYSER_FFT_SIZE = 2048
+  private readonly timeBuf = new Float32Array(MixerGraph.ANALYSER_FFT_SIZE)
 
   private crossfaderPos = 0.5
   private crossfaderCurve: CrossfaderCurve = 'smooth'
@@ -92,7 +94,7 @@ export class MixerGraph {
     }
     const mkAnalyser = () => {
       const a = ctx.createAnalyser()
-      a.fftSize = 1024
+      a.fftSize = MixerGraph.ANALYSER_FFT_SIZE
       a.smoothingTimeConstant = 0
       return a
     }
@@ -296,11 +298,19 @@ export class MixerGraph {
   private fxRoute: FxRoute = 'master'
   private fxEngaged = false
   private fxBypass = false
+  /** Target gains mirrored for deterministic inspection/diagnostics (ramps happen on the AudioParams). */
+  private fxTargetChannelDirect = [1, 1, 1, 1]
+  private fxTargetChannelToFx = [0, 0, 0, 0]
+  private fxTargetMasterDirect = 1
+  private fxTargetMasterToFx = 0
+  private fxTargetSamplerDirect = 1
+  private fxTargetSamplerToFx = 0
 
   /**
    * Update Beat FX routing. When the FX unit is engaged, the selected bus is
    * routed through the FX processor (insert/send handled inside the worklet);
-   * all other buses go straight to the master sum.
+   * all other buses go straight to the master sum. `bypassInput` keeps the tail
+   * ringing while restoring the direct dry path (Release FX).
    */
   setFxRouting(route: FxRoute, engaged: boolean, bypassInput = false): void {
     this.fxRoute = route
@@ -310,25 +320,65 @@ export class MixerGraph {
     this.applyMasterRouting()
   }
 
+  /** Snapshot of the effective Beat FX routing targets (dry vs FX send per bus). */
+  getFxRoutingState(): {
+    route: FxRoute
+    engaged: boolean
+    bypassInput: boolean
+    channelDirect: number[]
+    channelToFx: number[]
+    masterDirect: number
+    masterToFx: number
+    samplerDirect: number
+    samplerToFx: number
+  } {
+    return {
+      route: this.fxRoute,
+      engaged: this.fxEngaged,
+      bypassInput: this.fxEngaged && this.fxBypass,
+      channelDirect: [...this.fxTargetChannelDirect],
+      channelToFx: [...this.fxTargetChannelToFx],
+      masterDirect: this.fxTargetMasterDirect,
+      masterToFx: this.fxTargetMasterToFx,
+      samplerDirect: this.fxTargetSamplerDirect,
+      samplerToFx: this.fxTargetSamplerToFx,
+    }
+  }
+
   private applyChannelRouting(i: number): void {
     const now = this.ctx.currentTime
-    const isTarget = this.fxEngaged && !this.fxBypass && this.fxRoute === (`ch${i + 1}` as FxRoute)
+    // The selected destination is always routed through the Beat FX worklet. When the
+    // unit is OFF the worklet passes the dry signal unchanged (and records roll/brake
+    // history); when Release FX is held the input is bypassed direct so the tail rings out.
+    const selected = this.fxRoute === (`ch${i + 1}` as FxRoute)
+    const toFx = selected && !(this.fxEngaged && this.fxBypass)
     const dryGain = this.crossGain[i] ?? 1
-    const direct = isTarget ? 0 : dryGain
+    const direct = toFx ? 0 : dryGain
+    this.fxTargetChannelDirect[i] = direct
+    this.fxTargetChannelToFx[i] = toFx ? dryGain : 0
     this.chanToSum[i].gain.cancelScheduledValues(now)
     this.chanToSum[i].gain.setTargetAtTime(direct, now, 0.008)
     this.chanToFx[i].gain.cancelScheduledValues(now)
-    this.chanToFx[i].gain.setTargetAtTime(isTarget ? dryGain : 0, now, 0.008)
+    this.chanToFx[i].gain.setTargetAtTime(toFx ? dryGain : 0, now, 0.008)
   }
 
   private applyMasterRouting(): void {
     const now = this.ctx.currentTime
-    const targetMaster = this.fxEngaged && !this.fxBypass && this.fxRoute === 'master'
-    this.masterDirect.gain.setTargetAtTime(targetMaster ? 0 : 1, now, 0.008)
-    this.masterToFx.gain.setTargetAtTime(targetMaster ? 1 : 0, now, 0.008)
-    const targetSampler = this.fxEngaged && !this.fxBypass && this.fxRoute === 'sampler'
-    this.samplerToSum.gain.setTargetAtTime(targetSampler ? 0 : 1, now, 0.008)
-    this.samplerToFx.gain.setTargetAtTime(targetSampler ? 1 : 0, now, 0.008)
+    const bypass = this.fxEngaged && this.fxBypass
+    const targetMaster = this.fxRoute === 'master' && !bypass
+    this.fxTargetMasterDirect = targetMaster ? 0 : 1
+    this.fxTargetMasterToFx = targetMaster ? 1 : 0
+    this.masterDirect.gain.cancelScheduledValues(now)
+    this.masterDirect.gain.setTargetAtTime(this.fxTargetMasterDirect, now, 0.008)
+    this.masterToFx.gain.cancelScheduledValues(now)
+    this.masterToFx.gain.setTargetAtTime(this.fxTargetMasterToFx, now, 0.008)
+    const targetSampler = this.fxRoute === 'sampler' && !bypass
+    this.fxTargetSamplerDirect = targetSampler ? 0 : 1
+    this.fxTargetSamplerToFx = targetSampler ? 1 : 0
+    this.samplerToSum.gain.cancelScheduledValues(now)
+    this.samplerToSum.gain.setTargetAtTime(this.fxTargetSamplerDirect, now, 0.008)
+    this.samplerToFx.gain.cancelScheduledValues(now)
+    this.samplerToFx.gain.setTargetAtTime(this.fxTargetSamplerToFx, now, 0.008)
   }
 
   /* ------------------------------------------------------------ master / monitoring */
@@ -384,6 +434,23 @@ export class MixerGraph {
     this.readAnalyser(this.headAnalyser, this.meters.headphones, nowMs)
     this.readAnalyser(this.boothAnalyser, this.meters.booth, nowMs)
     return this.meters
+  }
+
+  /**
+   * Read-only snapshot of one analyser tap for the visual engine (never touches the
+   * audio rendering thread; AnalyserNode exposes the latest rendered block on the main thread).
+   * @param bus channel index 0..3, or 'master' for the post-master-level output
+   */
+  readVisualAnalyser(bus: number | 'master', freqDbOut: Float32Array, timeOut: Float32Array): void {
+    const analyser =
+      bus === 'master'
+        ? this.masterAnalyser
+        : this.chanAnalyser[Math.max(0, Math.min(3, bus | 0))]
+    if (!analyser) return
+    analyser.getFloatFrequencyData(freqDbOut)
+    const view = timeOut.subarray(0, Math.min(timeOut.length, analyser.fftSize))
+    analyser.getFloatTimeDomainData(view)
+    if (view.length < analyser.fftSize) view.fill(0, view.length)
   }
 
   /**

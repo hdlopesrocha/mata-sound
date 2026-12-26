@@ -117,7 +117,7 @@ flowchart LR
 Signal-flow notes:
 
 - **Groove Circuit and Pad FX are per-deck inserts before the mixer channel**, so EQ, channel filter, fader and crossfader act on the processed sound.
-- **Beat FX** is a single routed unit. When engaged for a channel (CH1–4) that channel's crossfaded signal is diverted through the FX worklet; when routed to MST the whole mix bus does; when routed to SP only the sampler does. For *send-type* effects (delay/echo/reverb/spiral/helix/low-cut echo) the worklet returns dry + wet; for *insert-type* effects (filter, trans, roll, brake, crusher, distortion, flanger, phaser, pitch, mobius, noise) it returns the fully processed signal. When the FX is off or set to release-hold, routing fades back to the direct path (8 ms ramps).
+- **Beat FX** is a single routed unit (hardware style: one effect/state, selected destination). The selected destination (CH1-4 post-fader/crossfader, MST whole mix bus, or SP sampler) always flows through the FX worklet: when the unit is OFF the worklet passes the dry signal unchanged while still capturing roll/brake history (so cold activation works), when ON it processes, and during Release FX the selected bus is routed direct while the worklet receives `feed: false` so delay/reverb tails ring out without new input (8 ms gain ramps). Changing destination/turning OFF clears DSP state/Release latch, preventing cross-channel tails. For *send-type* effects (delay/echo/reverb/spiral/helix/low-cut echo) the worklet returns dry + wet; for *insert-type* effects it returns the processed blend. A pure helper module `src/audio/fx/fx-state.ts` defines the single effect/LED state rules (blinking = ON) used by UI, controller and MIDI LED feedback.
 - **PFL cue** is tapped pre-fader (post EQ / filter / SC FX) as on a hardware mixer; the headphone bus blends CUE and MASTER (post-limiter, pre master-level) with the headphone mix knob. MASTER CUE adds the master signal at unity.
 - **Limiter** sits before the master level, booth level, headphone master blend and recording tap; master level and booth level are bounded to unity (≤ 0 dB gain) so nothing after the limiter can exceed the ceiling.
 - **Recording** taps the final master output (`OutputRouter.masterIn`), i.e. exactly what leaves to the master device.
@@ -143,7 +143,8 @@ Deck transport logic is centralised in the pure module `src/audio/decks/playback
 
 - **Main CUE** (own state variable `deck.cuePoint`, persisted as `track.cuePoint`): during playback → pauses playback and returns to the main cue; paused/stopped → sets & saves the current position as the new main cue (grid-snapped when Quantize is ON) and previews from it while held, release pauses at the main cue; paused/stopped at the main cue → previews without rewriting it; **after a hot cue was triggered** (`TransportFlags.fromHotCue`) → a paused CUE press returns to the original main cue without overwriting it (the flag is set by `planHotCueDown`, cleared by the CUE press, explicit SET CUE/Shift+C, back-to-start and track load); ended → previews from the main cue. PLAY while holding CUE continues normal playback from the current position (latch; later release is a no-op). Explicit main-cue selection: **SET CUE** / **Shift+C** / back-to-start.
 - **HOT CUES A–H** (separate per-pad state `deck.hotCues[i].position`, persisted as `track.hotCues`): 8 colour-coded, independently persisted cue points per deck (`HOT_CUE_COLORS` / `HOT_CUE_LABELS`). Empty pad saves the current position (quantized when ON); assigned pad jumps instantly and starts/continues playback (quantized trigger target when ON; momentary slip jump in SLIP mode); SHIFT+pad / right-click deletes. Hot-cue plans never read or emit `cuePoint`; setting/changing the main cue never touches `hotCues`. Markers are drawn on the scrolling waveform (A–H badges with individual colours + main CUE marker) and the full-width overview strip. Pads and markers update reactively from `deck.hotCues` / `deck.cuePoint`.
-- **Cue points and loops are independent**: the transport model contains no loop state and never emits loop commands; the worklet only wraps when `loopUsable()` (enabled and at least 64 samples long) and rejects degenerate loops in `setLoop`.
+- **Loop state & gesture separation**: loop state transitions live in the pure `src/audio/decks/loop-state.ts` (manual IN pending, manual OUT, automatic loop with track-time length `beats × 60 / beat-grid BPM` and Quantize-aware start, EXIT retaining bounds, RELOOP preserving auto/manual identity, resize/adjust). IN short/long-press timing lives in `src/audio/decks/loop-gesture.ts` (`AUTO_LOOP_HOLD_DURATION_MS = 3000`, press position captured once, one activation per press, cancellation clears the timer). `DjController` posts bounds to the deck worklet via `setLoop`, seeks when needed and restores loop state after an audio-engine restart. `DeckPanel.vue` binds pointer/mouse/keyboard input to the gesture detector and renders per-deck visual state; `MidiLoopInRouter` in `MidiActionDispatcher` routes the hardware D7 IN/4 BEAT button (note 16 press/release, with firmware note-20 hold companion) through the same detector, while SHIFT+IN (note 76) sets an immediate manual IN. While any loop is active both IN and OUT share the global `.blink` class/`led-blink` CSS animation (manual vs auto identified by label/data-state); hardware MIDI-OUT notes 16/17 use the same blink tick phase and a pending manual IN is a steady note 76, so lights stay synchronized and stop immediately on exit.
+- **Cue points and loops are independent**: the transport model contains no loop state and never emits loop commands; the worklet only wraps when `loopUsable()` (enabled and at least 64 samples long) and rejects degenerate loops in `setLoop`. All loop boundaries are enforced in the audio thread (`advanceLogical`, `wrapRead`, `setLoop`); the UI only mirrors state and never wraps playback with timers.
 - **Stopped vs paused**: a freshly loaded deck is parked at the saved main cue; CUE return and CUE-preview release pause playback at the main cue; Play starts/resumes from the current (parked) position. Pause stops at the current position; Play after Pause resumes from there. Track end → Play restarts from the main cue.
 - **Exact logical position & storage**: `setCueAtPlayhead()`, paused CUE placement and hot-cue creation read `DeckEngine.currentPositionSec()` (pending seek target, interpolated playing position, or exact paused sample position) before applying the quantize rule (`cuePlacementPosition`). Cues are clamped to the track and persisted on the track record; `loadTrackToDeck()` restores `cuePoint` + `hotCues` and parks at the main cue. Persistence uses `clonePlain()` (`src/utils/clone.ts`) which preserves `Uint8Array` waveform/overview peaks (JSON cloning them previously blanked waveforms after a reload); `restoreTrackRecord()` revives legacy numeric-key peak objects loaded from IndexedDB.
 - **Sequence-guarded status mirroring**: every command posted to the worklet carries a monotonic `seq`; every status echoes the last processed `seq`. `DjController` ignores replies older than its latest transport command for store mirroring, and `DeckEngine` keeps a pending seek target until the worklet confirms it. The worklet queue is FIFO, so commands reach the audio thread in order without blocking.
@@ -197,7 +198,7 @@ sequenceDiagram
 | `deck` | Per-deck UI/transport state, hot cues, saved loops, loop state, pad mode, sync flags | Hot cues + manual grids saved with the track record |
 | `mixer` | 4 channel strips, crossfader settings, master/booth/headphone levels, cue flags, limiter state, mono, mic flag | Session only (except settings below) |
 | `fx` | Beat FX state, tap-tempo override, Pad FX presets, active momentary Pad FX | Session |
-| `groove` | Per-deck Groove layers, hardware swap banks, roll/trans/release momentary states, capture state | Session |
+| `groove` | Per-deck Groove layers, hardware swap banks, roll/trans/release momentary states, capture state | Captured loops PCM/metadata + slot/capture settings persisted in IndexedDB (`grooveLoops` store + `groove-loops-state` kv); restored at boot |
 | `library` | Tracks, playlists, smart playlists, history, selection/search/sort, sampler slot metadata | IndexedDB (`tracks`, `playlists`, `smartPlaylists`, `history`, `assets`, `overrides`, `kv`) + OPFS |
 | `midi` | Permission, devices, selection, activity, shift state, log ring buffer, overrides, learn state, latency stats | Overrides in IndexedDB (`overrides`) |
 | `system` | Settings (layout, waveform zoom, jog behaviour, audio routing, feedback toggle…), audio/recording status, toasts, overlay flags | `AppSettings` in IndexedDB (`kv`) |
@@ -213,6 +214,42 @@ Audio assets: original imported files are written to the **Origin Private File S
 - `MidiService` glues everything, records the log (600 entries), computes MIDI→action latency, implements Learn mode and persists overrides.
 
 See [MIDI_GRV6.md](MIDI_GRV6.md) for the complete message table.
+
+## 7b. Visualisation layer (`src/visual`)
+
+The 2D visualisation subsystem is a self-contained, read-only consumer of the same state that hardware MIDI and UI mutate:
+
+```
+Pinia stores + engine telemetry + engine.visualAnalysis
+        │ captureVisualInput() → preallocated VisualInput snapshot (read-only, allocation-free)
+        ▼
+VisualMapper (pure profile-driven mapping: EQ/FILTER/SC FX/Beat FX/Pad FX/pitch/key/faders/crossfader/
+              master/Groove/sampler/loops/audio) → VisualParams
+        ▼
+ReplayResolver → VisualReplay (deck loop timelines keyed by audio loop phase; FX/Pad roll history ring)
+        ▼
+VisualEngine (requestAnimationFrame only)
+  ├─ CPU sims: GrayScott 128², Physarum 288×162, SpaceTree, SplatRosette, RGB=XYZ pattern brushes
+  ├─ WebGL2 passes: stage/core backdrop → mesh petals/crystals, pattern ribbons, splats, tree, GPU sprites
+  │                  → quarter-res blur & two-level bloom → history feedback → post to canvas
+  └─ adaptive quality, resize, visibility suspend/resume, context-loss recovery, GPU disposal
+        ▼
+VisualizerPanel.vue (panoramic canvas + compact controls; <keep-alive> deactivate suspends rendering)
+```
+
+* `src/audio/engine/mixer-graph.ts` exposes 2048-pt `AnalyserNode` taps for channels 0–3 and master; `AudioEngine.tickMeters()` runs a `VisualAnalysisMeter` per bus into plain `engine.visualAnalysis` frames (bass/mid/high/level/rms/peak/transient/beatEnvelope). No audio-thread rendering or blocking is involved.
+* `DeckEngine` telemetry now carries the worklet's slip-loop bounds (`rollActive`, `rollStartSec`, `rollEndSec`) so visual roll replay and loop timelines follow real audio timestamps.
+* Rendering order, effect profiles, complete mapping tables, replay mechanics, budgets and tests are documented in [VISUALISATION.md](VISUALISATION.md).
+
+## 7c. DDJ-GRV6 top control section (`src/components/controller`, Browse + Groove)
+
+The first workspace row (`Grv6TopSection.vue`, above the visualiser and every deck/mixer knob) is split into two independent panels:
+
+* **BrowseSection.vue** — Smart Rotary Selector (pointer/wheel/keyboard + 4-way ring + PUSH), DISCOVER, BACK, VIEW, PREVIEW, LOAD 3—1—2—4. It reads/mutates `useLibraryStore` (`browseView`, playlist/folder navigation, bounded `browseHistory` snapshots, Discover seeds from playing decks) and calls `DjController` browser methods (`browseRotate`, `browseMove`, `browsePress`, `browseBack`, `browseEnter`, `toggleDiscover`, `cycleBrowseView`, `togglePreview`, `togglePreviewPause`, `browseLoad`).
+  * `src/utils/recommendations.ts` scores real library tracks with Camelot key, BPM (incl. half/double), artist, analysis loudness and duration; no external/fake suggestions.
+  * `PreviewPlayer` routes only into `mixer.cueSum` and now supports play/switch, pause/resume, stop and polled progress; `dj.togglePreview` is a consistent stop/start toggle.
+  * `browseLoad` wraps `loadTrackToDeck` with two-press replacement confirmation for playing decks and double-press Instant Double (same track/position/play from a playing source deck) or load-and-play.
+* **GrooveTopSection.vue** — GAIN knob, DRUM SWAP 1–4 with per-slot captured-loop selectors, CAPTURE + length/target, DRUM ROLL 1–4 holds, DRUM RELEASE echo/reverb + LOCK. It drives the existing per-deck GrooveProcessor worklet: drums-only 16 s history ring, bar-grid-aligned capture, heuristic low-band kick transient routing into Drums, main-thread bounded reusable `grooveLoopBank` (max 12 loops) backed by IndexedDB persistence (`groove-loop-repo.ts` restores PCM/metadata/slots at boot), worklet loop slots with tempo/phase-synced crossfaded playback, smoothed roll/release envelopes, render-free `slotState` mirror. LOCK is reachable via UI, Shift+L, hardware DRUM RELEASE hold ≥ 650 ms, or a custom `groove.releaseLock` MIDI mapping. `syncTick()` sends transport state, active loop phase corrections and Discover playing-track seeds; `MidiActionDispatcher` routes the same DDJ-GRV6 MIDI messages to these methods. See [GRV6_TOP_SECTION.md](GRV6_TOP_SECTION.md).
 
 ## 8. Rendering performance
 

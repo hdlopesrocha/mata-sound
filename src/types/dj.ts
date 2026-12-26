@@ -35,6 +35,8 @@ export interface LoopState {
   /** Loop length in beats (derived). */
   beats: number
   mode: LoopMode
+  /** True when the current/stored loop was created by an automatic beat loop (not a manual IN/OUT loop). */
+  auto: boolean
   /** Loop-In point waiting for Loop-Out. */
   pendingIn: number | null
   /** Slip loop (loop roll) state. */
@@ -268,23 +270,52 @@ export interface GrooveLayerState {
 
 export type SwapBank = 'A' | 'B'
 
+export type GrooveCaptureStatus = 'idle' | 'capturing' | 'success' | 'error'
+
+/** Metadata for a captured, reusable drum loop (audio PCM lives in the groove loop bank). */
+export interface GrooveLoopMeta {
+  id: string
+  name: string
+  sourceTitle: string
+  sourceDeck: number
+  bars: number
+  beats: number
+  durationSec: number
+  bpmAtCapture: number
+  sampleRate: number
+  createdAt: number
+}
+
 /** Per-deck Groove Circuit state (layers + hardware button state). */
 export interface GrooveDeckState {
   separationMode: GrooveSeparationMode
   layers: Record<GrooveLayerId, GrooveLayerState>
-  /** Hardware GAIN knob (drums layer level 0..1, 0.5 = centre = unity). */
+  /** Hardware GAIN knob (drums layer / drum-loop level 0..1, 0.5 = centre = unity). */
   drumGainKnob: number
   /** Hardware DRUM SWAP behaviour. */
   swapBank: SwapBank
   swapMulti: boolean
-  /** Swap states for the physical DPUM SWAP buttons (bank A 0..3 = kick, hats, all drums, everything but drums;
-   *  bank B 0..3 = bass, instruments/melody, vocals, everything but vocals). */
+  /** Swap states for the physical DRUM SWAP buttons (bank A 0..3 = kick, hats, all drums, everything but drums;
+   *  bank B 0..3 = bass, instruments/melody, vocals, everything but vocals). Kept for the legacy
+   *  layer-mute fallback when a DRUM SWAP slot has no captured drum loop assigned. */
   swapBankA: [boolean, boolean, boolean, boolean]
   swapBankB: [boolean, boolean, boolean, boolean]
+  /** Reusable captured-loop id assigned to each of the four DRUM SWAP buttons (null = empty). */
+  drumSlotLoopIds: [string | null, string | null, string | null, string | null]
+  /** Currently engaged drum-loop replacement slot (-1 = original percussion). */
+  activeDrumSlot: number
+  /** Capture target slot (null = first empty slot / auto). */
+  captureTargetSlot: number | null
+  /** Capture feedback state. */
+  captureStatus: GrooveCaptureStatus
+  captureError: string | null
   /** Momentary hardware states. */
   drumRollBeats: number
   drumTransBeats: number
   drumRelease: number
+  /** DRUM RELEASE lock latch and mode (1 = echo, 2 = reverb). */
+  drumReleaseLock: boolean
+  drumReleaseMode: 1 | 2
   /** Capture (looper grab). */
   captureBars: number
   captureActive: boolean

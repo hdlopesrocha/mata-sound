@@ -67,7 +67,7 @@ lines.push('- **Smart Rotary Selector** (CC64; SHIFT CC100): two\'s-complement r
 lines.push('- **Smart Rotary tilt**: forward Note 56/57, backward Note 58/59, left Note 60/61, right Note 46/44, push Note 65/66. Tilt forward and backward on DRUM RELEASE (G11) both send Note 36 without SHIFT, so the two directions cannot be distinguished.')
 lines.push('- **DECK buttons (D13–D16)**: pressing DECK 1/2/3/4 makes the *controller itself* switch the MIDI channel that side sends on. Messages: Note 114 on the pressed deck\'s channel, Note 60 with velocity `0x7F` on that deck\'s channel ("control on") and Note 60 velocity `0x00` on the previous deck\'s channel ("control off").')
 lines.push('- **BEAT FX SELECT (F5)** is documented as 14 separate notes (32–45) on channel 5. Each selects one effect (table below).')
-lines.push('- **Long press**: IN/4 BEAT sends Note 20 (mapped to Loop In); SAMPLER MODE sends Note 121 (mapped to cycle pad mode).')
+lines.push('- **Long press**: IN/4 BEAT sends Note 20 as a long-press companion (it keeps the note-16 hold gesture alive; the 3 s short/long timing is measured from note 16 down/up in software); SAMPLER MODE sends Note 121 (mapped to cycle pad mode).')
 lines.push('')
 lines.push('## Interactions that are recognised but intentionally not implemented')
 lines.push('')

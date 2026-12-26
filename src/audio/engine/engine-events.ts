@@ -46,6 +46,8 @@ export interface DeckStatusPayload {
   loopStartSec: number
   loopEndSec: number
   rollActive: boolean
+  rollStartSec?: number
+  rollEndSec?: number
   slipActive: boolean
   scratchActive: boolean
   platterTouched: boolean
@@ -60,6 +62,15 @@ export interface EngineEventMap {
   'deck:ended': { deck: number }
   'groove:meters': { deck: number; layers: number[]; outPeak: number }
   'groove:capture': { deck: number; state: { active: boolean; hasData: boolean; bars: number; progress: number; error?: string } }
+  'groove:capture-buffer': {
+    deck: number
+    left: Float32Array
+    right: Float32Array
+    sampleRate: number
+    bars: number
+    beats: number
+    captureBeatSec: number
+  }
   'recorder:started': { sampleRate: number }
   'recorder:paused': Record<string, never>
   'recorder:resumed': Record<string, never>

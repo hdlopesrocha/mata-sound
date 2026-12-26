@@ -125,12 +125,15 @@ export class LibraryService {
         } else {
           const { artist, title } = parseFileName(file.name)
           await assetStore.save(id, file)
+          const relPath = (file as File & { webkitRelativePath?: string }).webkitRelativePath || ''
+          const folder = relPath.includes('/') ? relPath.slice(0, relPath.lastIndexOf('/')) : undefined
           const record: TrackRecord = {
             id,
             title,
             artist,
             album: '',
             fileName: file.name,
+            folder,
             fileSize: file.size,
             mimeType: file.type || 'audio/*',
             duration: 0,

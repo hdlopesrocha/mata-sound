@@ -142,7 +142,7 @@
      "interaction": "relative-encoder",
      "transform": "relative-browse",
      "action": "browse.rotate",
-     "description": "With SHIFT: waveform zoom (as on the DDJ-FLX6 family)"
+     "description": "SHIFT + rotate: waveform zoom"
     },
     {
      "shift": false,
@@ -154,7 +154,7 @@
      "interaction": "button-push",
      "transform": "momentary",
      "action": "browse.tiltUp",
-     "description": "Tilt forward"
+     "description": "Tilt forward: move browser selection up"
     },
     {
      "shift": true,
@@ -166,7 +166,7 @@
      "interaction": "button-push",
      "transform": "momentary",
      "action": "browse.tiltUp",
-     "description": "SHIFT + tilt forward"
+     "description": "SHIFT + tilt forward: move browser selection up"
     },
     {
      "shift": false,
@@ -178,7 +178,7 @@
      "interaction": "button-push",
      "transform": "momentary",
      "action": "browse.tiltDown",
-     "description": "Tilt backward"
+     "description": "Tilt backward: move browser selection down"
     },
     {
      "shift": true,
@@ -190,7 +190,7 @@
      "interaction": "button-push",
      "transform": "momentary",
      "action": "browse.tiltDown",
-     "description": "SHIFT + tilt backward"
+     "description": "SHIFT + tilt backward: move browser selection down"
     },
     {
      "shift": false,
@@ -202,7 +202,7 @@
      "interaction": "button-push",
      "transform": "momentary",
      "action": "browse.tiltLeft",
-     "description": "Tilt to the left"
+     "description": "Tilt left: BACK / previous browser panel or list"
     },
     {
      "shift": true,
@@ -214,7 +214,7 @@
      "interaction": "button-push",
      "transform": "momentary",
      "action": "browse.tiltLeft",
-     "description": "SHIFT + tilt left"
+     "description": "SHIFT + tilt left: focus previous deck"
     },
     {
      "shift": false,
@@ -226,7 +226,7 @@
      "interaction": "button-push",
      "transform": "momentary",
      "action": "browse.tiltRight",
-     "description": "Tilt to the right"
+     "description": "Tilt right: enter selected playlist/folder or confirm selected track"
     },
     {
      "shift": true,
@@ -238,7 +238,7 @@
      "interaction": "button-push",
      "transform": "momentary",
      "action": "browse.tiltRight",
-     "description": "SHIFT + tilt right"
+     "description": "SHIFT + tilt right: focus next deck"
     },
     {
      "shift": false,
@@ -250,7 +250,7 @@
      "interaction": "button-push",
      "transform": "momentary",
      "action": "browse.press",
-     "description": "Press (push) the selector"
+     "description": "Push: open selected playlist/folder or load selected track to focused deck"
     },
     {
      "shift": true,
@@ -262,7 +262,7 @@
      "interaction": "button-push",
      "transform": "momentary",
      "action": "browse.press",
-     "description": "SHIFT + press"
+     "description": "SHIFT + push: previous browser view"
     },
     {
      "shift": false,
@@ -296,7 +296,8 @@
      "number": 53,
      "interaction": "button-push",
      "transform": "momentary",
-     "action": "browse.discover"
+     "action": "browse.discover",
+     "description": "DISCOVER: toggle real library recommendations based on currently playing tracks"
     },
     {
      "shift": true,
@@ -307,7 +308,8 @@
      "number": 104,
      "interaction": "button-push",
      "transform": "momentary",
-     "action": "browse.discover"
+     "action": "browse.discover",
+     "description": "DISCOVER: toggle real library recommendations based on currently playing tracks"
     }
    ]
   },
@@ -328,7 +330,8 @@
      "number": 101,
      "interaction": "button-push",
      "transform": "momentary",
-     "action": "browse.back"
+     "action": "browse.back",
+     "description": "BACK: return to previous browser state/panel, preserving selection"
     },
     {
      "shift": true,
@@ -339,7 +342,8 @@
      "number": 102,
      "interaction": "button-push",
      "transform": "momentary",
-     "action": "browse.back"
+     "action": "browse.back",
+     "description": "BACK: return to previous browser state/panel, preserving selection"
     }
    ]
   },
@@ -360,7 +364,8 @@
      "number": 122,
      "interaction": "button-push",
      "transform": "momentary",
-     "action": "view.switchLayout"
+     "action": "view.switchLayout",
+     "description": "VIEW: cycle browser layouts (Library / Playlists / Folders / Expanded)"
     },
     {
      "shift": true,
@@ -371,7 +376,8 @@
      "number": 103,
      "interaction": "button-push",
      "transform": "momentary",
-     "action": "view.switchLayout"
+     "action": "view.switchLayout",
+     "description": "SHIFT + VIEW: switch Studio/Wide workspace layout"
     }
    ]
   },
@@ -392,7 +398,8 @@
      "number": 54,
      "interaction": "button-push",
      "transform": "momentary",
-     "action": "library.preview"
+     "action": "library.preview",
+     "description": "PREVIEW: toggle cue/phones preview of the selected track"
     },
     {
      "shift": true,
@@ -403,7 +410,8 @@
      "number": 55,
      "interaction": "button-push",
      "transform": "momentary",
-     "action": "library.preview"
+     "action": "library.preview",
+     "description": "SHIFT + PREVIEW: pause/resume preview"
     }
    ]
   },
@@ -925,7 +933,7 @@
      "number": 16,
      "interaction": "button-push",
      "transform": "momentary",
-     "action": "deck.autoLoop4",
+     "action": "deck.loopIn",
      "feedback": {
       "type": "note",
       "channels": "deck",
@@ -934,7 +942,7 @@
       "note": "Documented MIDI-OUT in the official list"
      },
      "longPressNumber": 20,
-     "description": "Press: 4-beat auto loop (or exit active loop); long press (note 20): Loop In"
+     "description": "Short press: manual loop IN point (playback continues, wait for OUT); hold 3 s: automatic 4-beat loop from the press position"
     },
     {
      "shift": true,
@@ -978,7 +986,7 @@
       "valueKind": "onoff",
       "note": "Documented MIDI-OUT in the official list"
      },
-     "description": "Long press: Loop In"
+     "description": "Firmware long-press companion note (keeps the IN hold gesture alive; handled with note 16)"
     }
    ]
   },
@@ -1077,7 +1085,7 @@
   {
    "id": "D10",
    "fig": "D10",
-   "name": "CUE/LOOP CALL \u25c0",
+   "name": "CUE/LOOP CALL ◀",
    "section": "deck",
    "physical": "Cue/Loop Call left button",
    "feedbackCapability": "none",
@@ -1115,7 +1123,7 @@
   {
    "id": "D11",
    "fig": "D11",
-   "name": "CUE/LOOP CALL \u25b6",
+   "name": "CUE/LOOP CALL ▶",
    "section": "deck",
    "physical": "Cue/Loop Call right button",
    "feedbackCapability": "none",
@@ -1684,7 +1692,8 @@
       "valueKind": "onoff",
       "note": "Documented MIDI-OUT in the official list"
      },
-     "padIndex": 0
+     "padIndex": 0,
+     "description": "DRUM SWAP 1: toggle assigned captured-loop drums replacement (empty slot: legacy bank swap)"
     },
     {
      "shift": true,
@@ -1706,7 +1715,8 @@
       "valueKind": "onoff",
       "note": "Documented MIDI-OUT in the official list"
      },
-     "padIndex": 0
+     "padIndex": 0,
+     "description": "SHIFT + DRUM SWAP: legacy bank A/B / Single/Multi select"
     }
    ]
   },
@@ -1738,7 +1748,8 @@
       "valueKind": "onoff",
       "note": "Documented MIDI-OUT in the official list"
      },
-     "padIndex": 1
+     "padIndex": 1,
+     "description": "DRUM SWAP 2: toggle assigned captured-loop drums replacement (empty slot: legacy bank swap)"
     },
     {
      "shift": true,
@@ -1760,7 +1771,8 @@
       "valueKind": "onoff",
       "note": "Documented MIDI-OUT in the official list"
      },
-     "padIndex": 1
+     "padIndex": 1,
+     "description": "SHIFT + DRUM SWAP: legacy bank A/B / Single/Multi select"
     }
    ]
   },
@@ -1792,7 +1804,8 @@
       "valueKind": "onoff",
       "note": "Documented MIDI-OUT in the official list"
      },
-     "padIndex": 2
+     "padIndex": 2,
+     "description": "DRUM SWAP 3: toggle assigned captured-loop drums replacement (empty slot: legacy bank swap)"
     },
     {
      "shift": true,
@@ -1814,7 +1827,8 @@
       "valueKind": "onoff",
       "note": "Documented MIDI-OUT in the official list"
      },
-     "padIndex": 2
+     "padIndex": 2,
+     "description": "SHIFT + DRUM SWAP: legacy bank A/B / Single/Multi select"
     }
    ]
   },
@@ -1846,7 +1860,8 @@
       "valueKind": "onoff",
       "note": "Documented MIDI-OUT in the official list"
      },
-     "padIndex": 3
+     "padIndex": 3,
+     "description": "DRUM SWAP 4: toggle assigned captured-loop drums replacement (empty slot: legacy bank swap)"
     },
     {
      "shift": true,
@@ -1868,7 +1883,8 @@
       "valueKind": "onoff",
       "note": "Documented MIDI-OUT in the official list"
      },
-     "padIndex": 3
+     "padIndex": 3,
+     "description": "SHIFT + DRUM SWAP: legacy bank A/B / Single/Multi select"
     }
    ]
   },
@@ -1899,7 +1915,8 @@
       "number": 8,
       "valueKind": "onoff",
       "note": "Documented MIDI-OUT in the official list"
-     }
+     },
+     "description": "CAPTURE: extract bar-aligned drums loop to the reusable loop bank / toggle preview loop"
     },
     {
      "shift": true,
@@ -1920,7 +1937,8 @@
       "number": 43,
       "valueKind": "onoff",
       "note": "Documented MIDI-OUT in the official list"
-     }
+     },
+     "description": "SHIFT + CAPTURE: cycle capture length 1/2/4/8 bars"
     }
    ]
   },
@@ -2162,7 +2180,7 @@
      "transform": "momentary",
      "action": "groove.drumRelease",
      "padIndex": 0,
-     "description": "Tilt forward: echo release while held"
+     "description": "Tilt forward: echo release while held; hold ≥ 650 ms latches DRUM RELEASE LOCK (press again to unlock)"
     },
     {
      "shift": true,
@@ -2178,7 +2196,7 @@
      "transform": "momentary",
      "action": "groove.drumRelease",
      "padIndex": 1,
-     "description": "SHIFT + tilt forward: reverb release while held"
+     "description": "SHIFT + tilt forward: reverb release while held; hold ≥ 650 ms latches DRUM RELEASE LOCK (press again to unlock)"
     },
     {
      "shift": false,
@@ -2194,7 +2212,7 @@
      "transform": "momentary",
      "action": "groove.drumRelease",
      "padIndex": 0,
-     "description": "Tilt backward: echo release while held"
+     "description": "Tilt backward: echo release while held; hold ≥ 650 ms latches DRUM RELEASE LOCK (press again to unlock)"
     },
     {
      "shift": true,
@@ -2210,10 +2228,10 @@
      "transform": "momentary",
      "action": "groove.drumRelease",
      "padIndex": 1,
-     "description": "SHIFT + tilt backward: reverb release while held"
+     "description": "SHIFT + tilt backward: reverb release while held; hold ≥ 650 ms latches DRUM RELEASE LOCK (press again to unlock)"
     }
    ],
-   "notes": "Tilt forward and backward both send note 36 without SHIFT; the two directions are indistinguishable in MIDI-IN."
+   "notes": "Tilt forward and backward both send note 36 without SHIFT; the two directions are indistinguishable in MIDI-IN. There is no dedicated physical LOCK message: holding DRUM RELEASE ≥ 650 ms (echo note 36 or SHIFT reverb notes 38/39) latches/unlatches LOCK; pressing while locked releases it."
   },
   {
    "id": "M1",
@@ -2882,7 +2900,7 @@
   {
    "id": "F3",
    "fig": "F3",
-   "name": "BEAT \u25c0",
+   "name": "BEAT ◀",
    "section": "effect",
    "physical": "Beat FX beat length left button (channel 5)",
    "feedbackCapability": "none",
@@ -2915,7 +2933,7 @@
   {
    "id": "F4",
    "fig": "F4",
-   "name": "BEAT \u25b6",
+   "name": "BEAT ▶",
    "section": "effect",
    "physical": "Beat FX beat length right button (channel 5)",
    "feedbackCapability": "none",
@@ -3373,7 +3391,7 @@
       "valueKind": "onoff",
       "note": "Documented MIDI-OUT in the official list"
      },
-     "description": "SHIFT: effect release \u2014 stop feeding the effect while held so the tail rings out"
+     "description": "SHIFT: effect release — stop feeding the effect while held so the tail rings out"
     }
    ]
   },

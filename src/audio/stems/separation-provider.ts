@@ -53,5 +53,5 @@ export const SPECTRAL_DSP_PROVIDER_INFO = {
   mode: 'real-time' as const,
   modelBytes: 0,
   description:
-    'Real-time complementary heuristic split: bass = mono low band, drums = high band, vocals = centre mids, melody = residual. Layers sum back to the original. Not AI source separation.',
+    'Real-time complementary heuristic split: bass = mono low band minus transient attacks, drums = high band + transient low-band kick gate, vocals = centre mids, melody = residual. Layers sum back to the original. Not AI source separation.',
 }

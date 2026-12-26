@@ -8,6 +8,8 @@ export interface TrackRecord {
   album: string
   /** File name as imported. */
   fileName: string
+  /** Relative folder path when imported from a folder (webkitRelativePath), else omitted. */
+  folder?: string
   fileSize: number
   mimeType: string
   duration: number

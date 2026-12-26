@@ -223,9 +223,16 @@ try {
     const sim = midi.sim
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
     const d = () => dj.deckStore.decks[2]
-    sim.inject([0x92, 16, 0x7f]); sim.inject([0x92, 16, 0x00]) // IN / 4 BEAT (ch 3)
+    sim.inject([0x92, 16, 0x7f]) // IN / 4 BEAT (ch 3) quick press/release = manual IN only
+    await sleep(70)
+    sim.inject([0x92, 16, 0x00])
+    await sleep(180)
+    const pendingOnly = { pending: d().loop.pendingIn, active: d().loop.active, mode: d().loop.mode }
+    sim.inject([0x92, 16, 0x7f]) // hold > 3 s: automatic 4-beat loop from the press position
+    await sleep(3100)
+    sim.inject([0x92, 16, 0x00])
     await sleep(200)
-    const s1 = { active: d().loop.active, beats: d().loop.beats, len: d().loop.end - d().loop.start }
+    const s1 = { active: d().loop.active, beats: d().loop.beats, len: d().loop.end - d().loop.start, pending: d().loop.pendingIn, mode: d().loop.mode, auto: d().loop.auto, gridBpm: d().grid.bpm }
     sim.inject([0x92, 98, 0x7f]); sim.inject([0x92, 98, 0x00]) // SHIFT + CUE/LOOP CALL ▶ = double
     await sleep(200)
     const s2 = { beats: d().loop.beats, len: d().loop.end - d().loop.start }
@@ -239,9 +246,16 @@ try {
     sim.inject([0x92, 77, 0x7f]); sim.inject([0x92, 77, 0x00]) // RELOOP/EXIT
     await sleep(150)
     const s4 = { active: d().loop.active }
-    return { s1, s2, s3, s4, wasPos, posAfter, withinLoop, start: d().loop.start, end: d().loop.end }
+    return { pendingOnly, s1, s2, s3, s4, wasPos, posAfter, withinLoop, start: d().loop.start, end: d().loop.end }
   })
-  check('IN/4 BEAT starts a 4-beat auto loop (real engine loop)', loop.s1.active && loop.s1.beats === 4 && loop.s1.len > 1.5, JSON.stringify(loop.s1))
+  const expectedAutoLen = 4 * (60 / loop.s1.gridBpm)
+  check(
+    'IN/4 BEAT short press only marks manual IN; holding 3 s starts a 4-beat auto loop (real engine loop)',
+    loop.pendingOnly.pending !== null && loop.pendingOnly.active === false &&
+      loop.s1.active && loop.s1.beats === 4 && loop.s1.mode === 'auto' && loop.s1.auto === true && loop.s1.pending === null &&
+      Math.abs(loop.s1.len - expectedAutoLen) < 0.01 && loop.s1.len > 1.5,
+    `pending=${loop.pendingOnly.pending?.toFixed(2)} active=${loop.pendingOnly.active} → auto len ${loop.s1.len.toFixed(3)} s (4 beats=${expectedAutoLen.toFixed(3)} s)`,
+  )
   check('SHIFT + CUE/LOOP CALL doubles / halves the loop', Math.abs(loop.s2.beats - 8) < 0.01 && Math.abs(loop.s3.beats - 4) < 0.01, `${loop.s1.beats} → ${loop.s2.beats} → ${loop.s3.beats}`)
   check('playback stays inside the active loop', loop.withinLoop, `pos ${loop.posAfter.toFixed(2)}s in [${loop.start.toFixed(2)}, ${loop.end.toFixed(2)}]`)
   check('RELOOP/EXIT exits the loop', !loop.s4.active)
@@ -308,7 +322,11 @@ try {
     await sleep(350)
     // route headphone output in split-cue mode so the cue bus becomes measurable in headless too
     await dj.applyAudioRouting({ ...dj.systemStore.settings.audio, headphoneMode: 'split' })
-    await sleep(500)
+    // Let the meter timer pick up the re-routed cue bus (allow extra polls under software WebGL load).
+    for (let i = 0; i < 30; i++) {
+      await sleep(100)
+      if (dj.engine.meters.headphones.peak > 0.005) break
+    }
     const ch = dj.mixerStore.mixer.channels
     return {
       eqHigh: ch[0].eqHigh,

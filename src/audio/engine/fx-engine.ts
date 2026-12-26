@@ -11,6 +11,8 @@ export interface FxConfig {
   value?: number
   /** SC FX only: section enabled */
   enabled?: boolean
+  /** Beat FX Release FX: false stops feeding the input into the effect while the tail rings out. */
+  feed?: boolean
 }
 
 /** Wrapper around one fx-processor AudioWorkletNode (Beat FX, Pad FX or SC FX). */
@@ -35,6 +37,7 @@ export class FxUnit {
       depth: 0.5,
       time: 0.5,
       feedback: 0.5,
+      feed: true,
       ...initial,
     }
     this.node.port.postMessage({ type: 'set', ...this.config })
@@ -58,6 +61,11 @@ export class FxUnit {
   reset(): void {
     this.config.active = false
     this.node.port.postMessage({ type: 'reset' })
+  }
+
+  /** Clear delay/reverb/filter/roll buffers while keeping the configured active state. */
+  resetState(): void {
+    this.node.port.postMessage({ type: 'resetState' })
   }
 
   dispose(): void {

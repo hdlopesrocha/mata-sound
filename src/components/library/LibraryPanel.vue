@@ -22,30 +22,43 @@ const smartMatchAll = ref(true)
 const smartRules = ref<SmartRule[]>([{ field: 'bpm', op: 'gte', value: 120 }])
 const reanalyzingId = ref<string | null>(null)
 
-const TABS: Array<{ id: 'tracks' | 'playlists' | 'smart' | 'history'; label: string }> = [
+const TABS: Array<{ id: 'tracks' | 'playlists' | 'folders' | 'smart' | 'history'; label: string }> = [
   { id: 'tracks', label: 'Tracks' },
   { id: 'playlists', label: 'Playlists' },
+  { id: 'folders', label: 'Folders' },
   { id: 'smart', label: 'Smart' },
   { id: 'history', label: 'History' },
 ]
 
 const tracks = computed(() => lib.visibleTracks)
 const selected = computed(() => lib.selectedTrack)
+const discoverBaseLabel = computed(() => {
+  const seeds = lib.discoverSeedTracks
+  if (seeds.length === 0) return 'no playing track or selection'
+  const names = seeds.map((s) => s.title).join(', ')
+  return lib.discoverBasedOnPlaying ? `playing: ${names}` : `selected: ${names}`
+})
+const discoverReasons = computed(() => {
+  const map = new Map<string, { score: number; reasons: string[] }>()
+  if (!lib.discoverOpen) return map
+  for (const r of lib.discoverRecommendations) map.set(r.track.id, { score: r.score, reasons: r.reasons })
+  return map
+})
 
 const ensureSelection = () => {
-  if (!lib.selectedTrackId || !tracks.value.some((t) => t.id === lib.selectedTrackId)) {
-    lib.selectedTrackId = tracks.value[0]?.id ?? null
-  }
+  lib.ensureSelection()
 }
 watch(
-  () => [lib.panel, lib.activePlaylistId, lib.activeSmartId, lib.search, lib.favoritesOnly, lib.discoverOpen],
+  () => [
+    lib.panel, lib.browseView, lib.activePlaylistId, lib.playlistTracksOpen,
+    lib.activeFolderId, lib.folderTracksOpen, lib.activeSmartId,
+    lib.search, lib.favoritesOnly, lib.discoverOpen, lib.tracks.length,
+  ],
   () => ensureSelection(),
 )
 
-const setTab = (tab: 'tracks' | 'playlists' | 'smart' | 'history') => {
-  lib.panel = tab
-  if (tab === 'playlists' && !lib.activePlaylistId && lib.playlists.length > 0) lib.activePlaylistId = lib.playlists[0].id
-  if (tab === 'smart' && !lib.activeSmartId && lib.smartPlaylists.length > 0) lib.activeSmartId = lib.smartPlaylists[0].id
+const setTab = (tab: 'tracks' | 'playlists' | 'folders' | 'smart' | 'history') => {
+  lib.setPanel(tab)
 }
 
 const toggleSort = (key: LibrarySortKey) => {
@@ -80,6 +93,8 @@ const loadTo = (deckId: DeckId, play = false) => {
 const preview = () => {
   if (selected.value) void dj.togglePreview(selected.value.id)
 }
+const openPlaylist = (id: string) => { lib.openPlaylist(id) }
+const openFolder = (id: string) => { lib.openFolder(id) }
 const deckHas = (trackId: string, deckId: DeckId) => dj.deckStore.decks[deckId].trackId === trackId
 const bpmOf = (idx: number) => tracks.value[idx]?.analysis?.grid.bpm
 const statusOf = (idx: number) => tracks.value[idx]?.analysisStatus
@@ -94,8 +109,8 @@ const createPlaylist = async () => {
   if (!name) return
   const id = await service.createPlaylist(name, selected.value ? [selected.value.id] : [])
   newPlaylistName.value = ''
-  lib.panel = 'playlists'
-  lib.activePlaylistId = id
+  lib.selectedPlaylistId = id
+  lib.openPlaylist(id)
 }
 const removeSelectedFromActivePlaylist = async () => {
   if (lib.activePlaylistId && selected.value) await service.removeFromPlaylist(lib.activePlaylistId, selected.value.id)
@@ -154,8 +169,8 @@ const createSmart = async () => {
   smartName.value = ''
   showSmartForm.value = false
   smartRules.value = [{ field: 'bpm', op: 'gte', value: 120 }]
-  lib.panel = 'smart'
   lib.activeSmartId = id
+  lib.setPanel('smart')
 }
 const deleteSmart = async (id: string) => {
   if (window.confirm('Delete this smart playlist?')) await service.deleteSmartPlaylist(id)
@@ -204,7 +219,13 @@ const fmtHistoryTime = (ts: number) => {
       <button class="chip" :class="{ warn: lib.favoritesOnly }" data-tip="Show favourites only" @click="lib.favoritesOnly = !lib.favoritesOnly">
         <Icon name="star" :size="11" /> Favourites
       </button>
-      <button class="chip" :class="{ on: lib.discoverOpen }" data-tip="DISCOVER: show tracks related to the selection (compatible key, close BPM or same artist)">
+      <button
+        class="chip"
+        :class="{ on: lib.discoverOpen }"
+        data-discover-toggle
+        data-tip="DISCOVER: show real library recommendations scored from the currently playing track(s) (key, BPM, artist, energy)"
+        @click="dj.toggleDiscover()"
+      >
         <Icon name="wave" :size="11" /> Discover
       </button>
       <select v-model="lib.sortKey" class="sort-select" data-tip="Sort library">
@@ -238,7 +259,7 @@ const fmtHistoryTime = (ts: number) => {
     </div>
 
     <div class="lib-body">
-      <!-- Sidebar: playlists / smart lists -->
+      <!-- Sidebar: playlists / folders / smart lists -->
       <aside v-if="lib.panel === 'playlists'" class="sidebar">
         <div class="side-title">Playlists</div>
         <div class="side-list">
@@ -246,8 +267,8 @@ const fmtHistoryTime = (ts: number) => {
             v-for="p in lib.playlists"
             :key="p.id"
             class="side-item"
-            :class="{ on: lib.activePlaylistId === p.id }"
-            @click="lib.activePlaylistId = p.id"
+            :class="{ on: (lib.playlistTracksOpen ? lib.activePlaylistId : lib.selectedPlaylistId) === p.id }"
+            @click="openPlaylist(p.id)"
           >
             <span class="ellipsis">{{ p.name }}</span>
             <span class="side-count">{{ p.trackIds.length }}</span>
@@ -258,10 +279,26 @@ const fmtHistoryTime = (ts: number) => {
           <input v-model="newPlaylistName" type="text" placeholder="New playlist name" @keydown.enter="createPlaylist" />
           <button class="btn xs primary" :disabled="!newPlaylistName.trim()" @click="createPlaylist">Create</button>
         </div>
-        <div v-if="lib.activePlaylistId" class="side-actions">
+        <div v-if="lib.activePlaylistId && lib.playlistTracksOpen" class="side-actions">
           <button class="btn xs" :disabled="!selected" @click="addToPlaylist(lib.activePlaylistId)">＋ Add selected</button>
           <button class="btn xs" :disabled="!selected" @click="removeSelectedFromActivePlaylist">－ Remove selected</button>
           <button class="btn xs danger" @click="deletePlaylist(lib.activePlaylistId)">Delete playlist</button>
+        </div>
+      </aside>
+
+      <aside v-if="lib.panel === 'folders'" class="sidebar">
+        <div class="side-title">Folders</div>
+        <div class="side-list">
+          <button
+            v-for="f in lib.folderEntries"
+            :key="f.id"
+            class="side-item"
+            :class="{ on: (lib.folderTracksOpen ? lib.activeFolderId : lib.selectedFolderId) === f.id }"
+            @click="openFolder(f.id)"
+          >
+            <span class="ellipsis">{{ f.name }}</span>
+            <span class="side-count">{{ f.count }}</span>
+          </button>
         </div>
       </aside>
 
@@ -309,14 +346,61 @@ const fmtHistoryTime = (ts: number) => {
       </aside>
 
       <!-- Main list -->
-      <div class="list-wrap scroll-y">
-        <div v-if="lib.discoverOpen && selected" class="discover-banner">
-          <Icon name="wave" :size="12" /> Discover: tracks related to <b>{{ selected.title }}</b> ({{ selected.analysis?.key.camelot ?? '—' }} · {{ selected.analysis?.grid.bpm?.toFixed(1) ?? '—' }} BPM)
-          <button class="btn xs ghost" @click="lib.discoverOpen = false">Close</button>
+      <div class="list-wrap scroll-y" :class="{ expanded: lib.expandedList }">
+        <div v-if="lib.discoverOpen" class="discover-banner" data-discover-panel>
+          <Icon name="wave" :size="12" /> Discover: {{ lib.discoverRecommendations.length }} recommendation{{ lib.discoverRecommendations.length === 1 ? '' : 's' }} based on <b>{{ discoverBaseLabel }}</b>
+          <button class="btn xs ghost" @click="dj.toggleDiscover()">Close</button>
+        </div>
+
+        <!-- Playlist browser list -->
+        <div v-if="lib.panel === 'playlists' && !lib.playlistTracksOpen" class="browser-cards" data-browser-view="playlists">
+          <div class="bc-head">
+            <span class="bc-title">Playlists</span>
+            <span class="tiny muted">Rotate to choose · press or → to open · BACK/← returns</span>
+          </div>
+          <div v-if="lib.playlists.length === 0" class="empty tiny muted">No playlists yet. Create one in the sidebar.</div>
+          <div class="bc-grid">
+            <button
+              v-for="p in lib.playlists"
+              :key="p.id"
+              class="bc-card"
+              :class="{ selected: lib.selectedPlaylistId === p.id }"
+              :data-playlist="p.id"
+              @click="lib.selectedPlaylistId = p.id"
+              @dblclick="openPlaylist(p.id)"
+            >
+              <span class="bc-name ellipsis">{{ p.name }}</span>
+              <span class="bc-meta tiny muted">{{ p.trackIds.length }} track{{ p.trackIds.length === 1 ? '' : 's' }} · press ▶ to open</span>
+              <span class="bc-open" @click.stop="openPlaylist(p.id)">Open ▶</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Folder navigation list -->
+        <div v-else-if="lib.panel === 'folders' && !lib.folderTracksOpen" class="browser-cards" data-browser-view="folders">
+          <div class="bc-head">
+            <span class="bc-title">Folder navigation</span>
+            <span class="tiny muted">Imported folder paths where available, otherwise artist folders · press or → to enter</span>
+          </div>
+          <div class="bc-grid">
+            <button
+              v-for="f in lib.folderEntries"
+              :key="f.id"
+              class="bc-card"
+              :class="{ selected: lib.selectedFolderId === f.id }"
+              :data-folder="f.id"
+              @click="lib.selectedFolderId = f.id"
+              @dblclick="openFolder(f.id)"
+            >
+              <span class="bc-name ellipsis">{{ f.virtual === 'all' ? '▦' : f.virtual === 'favorites' ? '★' : '▸' }} {{ f.name }}</span>
+              <span class="bc-meta tiny muted">{{ f.count }} track{{ f.count === 1 ? '' : 's' }} · press ▶ to enter</span>
+              <span class="bc-open" @click.stop="openFolder(f.id)">Open ▶</span>
+            </button>
+          </div>
         </div>
 
         <!-- History view -->
-        <div v-if="lib.panel === 'history'" class="history">
+        <div v-else-if="lib.panel === 'history'" class="history">
           <div class="hist-head row gap-8">
             <span class="tiny muted">{{ lib.historyEntries.length }} played entries (most recent first)</span>
             <span class="grow" />
@@ -355,7 +439,18 @@ const fmtHistoryTime = (ts: number) => {
                   {{ t.title }}
                   <span v-if="t.favorite" class="fav">★</span>
                 </div>
-                <div class="t-artist ellipsis">{{ t.artist }}<span v-if="t.album" class="muted"> · {{ t.album }}</span></div>
+                <div class="t-artist ellipsis">
+                  {{ t.artist }}<span v-if="t.album" class="muted"> · {{ t.album }}</span>
+                  <template v-if="lib.expandedList && t.analysis">
+                    <span class="muted"> · {{ t.analysis.loudnessDb.toFixed(1) }} dB · {{ t.analysis.key.name }}</span>
+                  </template>
+                  <template v-if="lib.expandedList && t.tags && t.tags.length">
+                    <span class="muted"> · #{{ t.tags.join(' #') }}</span>
+                  </template>
+                </div>
+                <div v-if="lib.discoverOpen && discoverReasons.get(t.id)" class="t-reason">
+                  score {{ discoverReasons.get(t.id)!.score.toFixed(1) }} · {{ discoverReasons.get(t.id)!.reasons.join(' · ') }}
+                </div>
               </td>
               <td class="c-bpm mono">
                 <template v-if="t.analysis">{{ t.analysis.grid.bpm.toFixed(1) }}</template>
@@ -505,6 +600,20 @@ const fmtHistoryTime = (ts: number) => {
 .empty-text { font-size: 12px; color: var(--text-2); line-height: 1.5; }
 .empty { padding: 20px; text-align: center; }
 .discover-banner { display: flex; align-items: center; gap: 6px; padding: 5px 9px; font-size: 10.5px; color: #bfeaff; background: rgba(35, 213, 255, 0.1); border-bottom: 1px solid rgba(35, 213, 255, 0.25); }
+.t-reason { font-size: 9.5px; color: var(--accent); opacity: 0.9; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list-wrap.expanded .track-row td { padding-top: 8px; padding-bottom: 8px; font-size: 12.5px; }
+.list-wrap.expanded .t-title { font-size: 14px; }
+.list-wrap.expanded .t-artist { font-size: 11px; }
+.browser-cards { display: flex; flex-direction: column; gap: 7px; padding: 8px 10px; }
+.bc-head { display: flex; align-items: baseline; gap: 8px; }
+.bc-title { font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-2); }
+.bc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; }
+.bc-card { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.025); text-align: left; position: relative; }
+.bc-card:hover { border-color: var(--line-strong); background: rgba(35, 213, 255, 0.06); }
+.bc-card.selected { border-color: rgba(35, 213, 255, 0.6); background: rgba(35, 213, 255, 0.1); }
+.bc-name { font-size: 12px; font-weight: 700; color: var(--text-0); max-width: 100%; }
+.bc-meta { max-width: 100%; }
+.bc-open { font-size: 9.5px; font-weight: 800; color: var(--accent); margin-top: 2px; }
 .history { padding: 6px 8px; display: flex; flex-direction: column; gap: 2px; }
 .hist-head { padding: 2px 2px 6px; }
 .hist-row { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 5px; font-size: 11.5px; }

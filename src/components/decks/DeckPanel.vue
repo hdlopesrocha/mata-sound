@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { DeckId } from '@/types'
 import { DECK_COLORS, DECK_LABELS } from '@/types'
 import { getAudioEngine } from '@/audio/engine/audio-engine'
 import { getDj } from '@/app/dj'
 import { HOT_CUE_LABELS } from '@/stores/defaults'
+import { AUTO_LOOP_HOLD_DURATION_MS, LoopInGestureDetector } from '@/audio/decks/loop-gesture'
+import { isAutoFourBeatLoop } from '@/audio/decks/loop-state'
+import { isLoopLedActive } from '@/audio/fx/fx-state'
 import { barBeatAt, beatDuration, secondsToBeat } from '@/audio/synchronisation/beatgrid'
 import { formatPercent, formatTime, formatTimePrecise } from '@/utils/audio-math'
 import DeckWaveform from '@/components/waveforms/DeckWaveform.vue'
@@ -74,14 +77,26 @@ const beatLabel = computed(() => {
   return `${bar}.${beat}`
 })
 
+const auto4Active = computed(() => isAutoFourBeatLoop(deck.value.loop))
+// Global LED convention: IN and OUT both blink while ANY loop is actively playing (manual or automatic).
+const loopLedActive = computed(() => isLoopLedActive(deck.value.loop))
+const loopUiState = computed(() => {
+  const l = deck.value.loop
+  if (l.active) return l.auto ? 'auto-active' : 'manual-active'
+  if (l.pendingIn !== null) return 'pending-in'
+  if (l.end > l.start + 0.02) return 'stored'
+  return 'none'
+})
 const loopLabel = computed(() => {
   const d = deck.value
   if (d.loop.active) {
     const beats = d.loop.beats
     const txt = beats >= 1 ? `${Math.round(beats * 100) / 100}` : `1/${Math.round(1 / beats)}`
-    return `LOOP ${txt} beat${beats === 1 ? '' : 's'} · ${(d.loop.end - d.loop.start).toFixed(2)} s`
+    const kind = d.loop.auto ? 'AUTO LOOP' : 'LOOP'
+    return `${kind} ${txt} beat${beats === 1 ? '' : 's'} · ${(d.loop.end - d.loop.start).toFixed(2)} s`
   }
   if (d.loop.pendingIn !== null) return 'LOOP IN SET — press OUT'
+  if (d.loop.end > d.loop.start + 0.02) return 'LOOP READY — RELOOP'
   if (d.sync && d.syncLeader !== null) return `SYNC → ${DECK_LABELS[d.syncLeader]}`
   if (d.loadTimeMs) return `load ${d.loadTimeMs} ms`
   return ''
@@ -172,12 +187,193 @@ const focus = () => {
   if (dj.deckStore.focusedDeck !== props.deckId) dj.setFocusedDeck(props.deckId)
 }
 
+/* ---------------------------------------------------------------- loop IN gesture (short press = manual IN, 3 s hold = auto 4-beat loop) */
+const inHolding = ref(false)
+let inPointerId: number | null = null
+let inMouseDown = false
+let inKeyDown = false
+let lastPointerGestureAt = -1e9
+let lastKeyGestureAt = -1e9
+
+const inGesture = new LoopInGestureDetector({
+  holdDurationMs: AUTO_LOOP_HOLD_DURATION_MS,
+  onPressStart: () => {
+    inHolding.value = true
+  },
+  onShortPress: (info) => {
+    // Commit the manual IN point at the position captured on pointerdown, not at release time.
+    dj.loopIn(props.deckId, info.position)
+  },
+  onLongPress: (info) => {
+    // Hold threshold reached once: automatic 4-beat loop from the captured press position.
+    dj.startAutoLoop(props.deckId, 4, info.position)
+  },
+  onGestureEnd: () => {
+    inHolding.value = false
+    inPointerId = null
+    inMouseDown = false
+    inKeyDown = false
+  },
+})
+
+const startInGesture = (source: 'pointer' | 'mouse' | 'key'): boolean => {
+  if (inGesture.active) return false
+  if (!deck.value.loaded) return false
+  const position = dj.exactPosition(props.deckId)
+  const started = inGesture.press({ deckId: props.deckId, source, position })
+  if (started) {
+    dj.setFocusedDeck(props.deckId)
+    inHolding.value = true
+  }
+  return started
+}
+
+const cancelInGesture = () => {
+  inPointerId = null
+  inMouseDown = false
+  inKeyDown = false
+  inGesture.cancel(props.deckId)
+  inHolding.value = false
+}
+
+const pointerIdOf = (e: PointerEvent): number => (typeof e.pointerId === 'number' ? e.pointerId : 0)
+
+const onInPointerDown = (e: PointerEvent) => {
+  if (e.button !== 0) return
+  if (inGesture.active) return
+  lastPointerGestureAt = nowMs()
+  capturePointer(e)
+  if (startInGesture('pointer')) inPointerId = pointerIdOf(e)
+}
+
+const finishInPointer = (e: PointerEvent, cancel: boolean) => {
+  if (inPointerId === null || pointerIdOf(e) !== inPointerId) return
+  lastPointerGestureAt = nowMs()
+  inPointerId = null
+  if (cancel) {
+    inGesture.cancel(props.deckId)
+    inHolding.value = false
+  } else {
+    inGesture.release(props.deckId)
+  }
+}
+const onInPointerUp = (e: PointerEvent) => finishInPointer(e, false)
+const onInPointerCancel = (e: PointerEvent) => finishInPointer(e, true)
+const onInLostPointerCapture = (e: PointerEvent) => {
+  // Normal release fires this after pointerup (inPointerId already cleared): ignore it.
+  // An unexpected capture loss while still pending aborts the gesture safely (no stuck timer).
+  if (inPointerId === null || pointerIdOf(e) !== inPointerId) return
+  lastPointerGestureAt = nowMs()
+  inPointerId = null
+  inGesture.cancel(props.deckId)
+  inHolding.value = false
+}
+
+const onInMouseDown = (e: MouseEvent) => {
+  if (e.button !== 0) return
+  if (inGesture.active) return
+  if (nowMs() - lastPointerGestureAt < 120) return // real pointer sequence already handles it
+  lastPointerGestureAt = nowMs()
+  if (startInGesture('mouse')) inMouseDown = true
+}
+const onInMouseUp = () => {
+  if (!inMouseDown) return
+  inMouseDown = false
+  lastPointerGestureAt = nowMs()
+  inGesture.release(props.deckId)
+}
+
+const onInClick = (e: MouseEvent) => {
+  // Real pointer/mouse/key sequences are handled by their press handlers; ignore the synthetic click
+  // that follows them. Programmatic element.click() / assistive activation is a short press.
+  if (inGesture.active) return
+  const now = nowMs()
+  if (now - lastPointerGestureAt < 700 || now - lastKeyGestureAt < 700) return
+  e.preventDefault()
+  if (!deck.value.loaded) return
+  dj.setFocusedDeck(props.deckId)
+  dj.loopIn(props.deckId, dj.exactPosition(props.deckId))
+}
+
+const isInActivationKey = (e: KeyboardEvent): boolean =>
+  e.key === 'Enter' || e.key === ' ' || e.code === 'Space' || e.code === 'NumpadEnter'
+
+const onInKeyDown = (e: KeyboardEvent) => {
+  if (!isInActivationKey(e)) return
+  e.preventDefault()
+  e.stopPropagation()
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
+  if (inGesture.active) return
+  lastKeyGestureAt = nowMs()
+  if (startInGesture('key')) inKeyDown = true
+}
+const onInKeyUp = (e: KeyboardEvent) => {
+  if (!isInActivationKey(e)) return
+  e.preventDefault()
+  e.stopPropagation()
+  if (!inKeyDown) return
+  inKeyDown = false
+  lastKeyGestureAt = nowMs()
+  inGesture.release(props.deckId)
+}
+const onInBlur = () => {
+  if (!inKeyDown) return
+  inKeyDown = false
+  lastKeyGestureAt = nowMs()
+  inGesture.cancel(props.deckId)
+  inHolding.value = false
+}
+
+// Window-level fallbacks keep the gesture safe even when pointer capture is unavailable or the
+// pointer is released outside the button. Button-bound handlers run first and clear the ids, so
+// these are no-ops for normal events (no duplicate short/long activation).
+const onWindowPointerUp = (e: PointerEvent) => {
+  if (inPointerId === null || pointerIdOf(e) !== inPointerId) return
+  lastPointerGestureAt = nowMs()
+  inPointerId = null
+  inGesture.release(props.deckId)
+}
+const onWindowPointerCancel = (e: PointerEvent) => {
+  if (inPointerId === null || pointerIdOf(e) !== inPointerId) return
+  lastPointerGestureAt = nowMs()
+  inPointerId = null
+  inGesture.cancel(props.deckId)
+  inHolding.value = false
+}
+const onWindowMouseUp = () => {
+  if (!inMouseDown) return
+  onInMouseUp()
+}
+const onWindowBlur = () => {
+  cancelInGesture()
+}
+
+// A pending IN gesture belongs to this deck only: switching decks, unloading/changing the track
+// or losing focus cancels it cleanly (no stuck timer, no accidental loop on the wrong deck).
+watch(focused, (isFocused) => {
+  if (!isFocused) cancelInGesture()
+})
+watch(() => deck.value.loaded, (loaded) => {
+  if (!loaded) cancelInGesture()
+})
+watch(() => props.deckId, () => cancelInGesture())
+
 onMounted(() => {
   raf = requestAnimationFrame(tick)
+  window.addEventListener('pointerup', onWindowPointerUp)
+  window.addEventListener('pointercancel', onWindowPointerCancel)
+  window.addEventListener('mouseup', onWindowMouseUp)
+  window.addEventListener('blur', onWindowBlur)
 })
 onBeforeUnmount(() => {
   disposed = true
   cancelAnimationFrame(raf)
+  cancelInGesture()
+  inGesture.dispose()
+  window.removeEventListener('pointerup', onWindowPointerUp)
+  window.removeEventListener('pointercancel', onWindowPointerCancel)
+  window.removeEventListener('mouseup', onWindowMouseUp)
+  window.removeEventListener('blur', onWindowBlur)
 })
 void beatDuration
 </script>
@@ -313,11 +509,27 @@ void beatDuration
             {{ HOT_CUE_LABELS[i] }}
           </button>
         </div>
-        <div class="loop-row">
-          <button class="lb" :class="{ on: deck.loop.active && Math.abs(deck.loop.beats - 4) < 0.01 }" data-tip="4-beat auto loop (IN/4BEAT)" @click="dj.autoLoopToggle(deckId, 4)">4 BEAT</button>
-          <button class="lb" :class="{ on: deck.loop.pendingIn !== null }" data-tip="Loop In (SHIFT + IN/4BEAT or long press)" @click="dj.loopIn(deckId)">IN</button>
-          <button class="lb" data-tip="Loop Out" @click="dj.loopOut(deckId)">OUT</button>
-          <button class="lb" :class="{ on: deck.loop.active }" data-tip="RELOOP / EXIT — shift-click = reloop & stop" @click="dj.reloopExit(deckId, $event.shiftKey)">RELOOP</button>
+        <div class="loop-row" :class="{ 'auto-loop-active': auto4Active, 'loop-active': loopLedActive }" :data-loop-state="loopUiState">
+          <button class="lb auto" :class="{ on: deck.loop.active && deck.loop.auto && Math.abs(deck.loop.beats - 4) < 0.01, blink: auto4Active }" data-tip="4-beat auto loop (IN/4BEAT)" @click="dj.autoLoopToggle(deckId, 4)">4 BEAT</button>
+          <button
+            class="lb in"
+            :class="{ on: deck.loop.active, pending: deck.loop.pendingIn !== null, holding: inHolding, blink: loopLedActive }"
+            :aria-pressed="deck.loop.active"
+            :data-loop-pending="deck.loop.pendingIn !== null ? 'true' : 'false'"
+            data-tip="LOOP IN — short press marks the loop IN point at the current position (playback continues, no loop yet) · press and hold 3 s for an automatic 4-beat loop from the press position"
+            @pointerdown="onInPointerDown"
+            @pointerup="onInPointerUp"
+            @pointercancel="onInPointerCancel"
+            @lostpointercapture="onInLostPointerCapture"
+            @mousedown="onInMouseDown"
+            @mouseup="onInMouseUp"
+            @click="onInClick"
+            @keydown="onInKeyDown"
+            @keyup="onInKeyUp"
+            @blur="onInBlur"
+          >IN</button>
+          <button class="lb out" :class="{ on: deck.loop.active, blink: loopLedActive }" data-tip="LOOP OUT — close the pending manual loop at the current position and start loop playback" @click="dj.loopOut(deckId)">OUT</button>
+          <button class="lb reloop" :class="{ on: deck.loop.active }" data-tip="RELOOP / EXIT — active loop: exit loop playback (music continues past OUT) · stored loop: reloop · shift-click = reloop & stop" @click="dj.reloopExit(deckId, $event.shiftKey)">RELOOP</button>
           <button class="lb" data-tip="Halve loop (CUE/LOOP CALL ◀ + SHIFT)" @click="dj.halveLoop(deckId)">½</button>
           <button class="lb" data-tip="Double loop (CUE/LOOP CALL ▶ + SHIFT)" @click="dj.doubleLoop(deckId)">×2</button>
         </div>
@@ -387,6 +599,8 @@ void beatDuration
 .lb { height: 23px; flex: 1 1 0; min-width: 0; padding: 0 3px; font-size: 9px; font-weight: 700; letter-spacing: 0.02em; border-radius: 5px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.025); color: var(--text-2); white-space: nowrap; overflow: hidden; }
 .lb:hover:not(:disabled) { color: var(--text-0); border-color: var(--line-strong); background: rgba(255, 255, 255, 0.05); }
 .lb.on { color: var(--amber); border-color: rgba(255, 176, 32, 0.5); background: rgba(255, 176, 32, 0.12); }
+.lb.in.pending { color: var(--amber); border-color: rgba(255, 176, 32, 0.75); background: rgba(255, 176, 32, 0.14); box-shadow: inset 0 0 0 1px rgba(255, 176, 32, 0.22); }
+.lb.in.holding { color: var(--amber); border-color: rgba(255, 176, 32, 0.8); background: rgba(255, 176, 32, 0.22); transform: translateY(1px); }
 .jump-row .lb { flex: 0 0 52px; }
 .jump-row .lb.setcue { flex: 0 0 54px; color: var(--amber); border-color: rgba(255, 176, 32, 0.35); }
 .jump-row .lb.setcue:hover:not(:disabled) { color: #1b1100; background: linear-gradient(180deg, #ffc247, #d98a00); border-color: #ffc247; }

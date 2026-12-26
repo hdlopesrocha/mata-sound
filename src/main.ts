@@ -43,7 +43,8 @@ async function bootstrap(): Promise<void> {
     const leds = new LedFeedback(midi, dj)
     leds.start()
     // Expose a small debug / hardware-test handle (used by e2e tests and the MIDI monitor)
-    ;(window as unknown as Record<string, unknown>).__mata = { dj, midi, leds }
+    const visualHandle = (window as unknown as Record<string, unknown>).__mataVisual
+    ;(window as unknown as Record<string, unknown>).__mata = { dj, midi, leds, visual: visualHandle }
   } catch (err) {
     console.error('[bootstrap] failed', err)
     dj.systemStore.toast(`Initialisation error: ${String(err)}`, 'error', 8000)

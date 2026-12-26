@@ -37,6 +37,8 @@ interface PadInfo {
   sub: string
   color?: string
   lit: boolean
+  /** True while a momentary effect / loop function is actively processing (LED blinks while ON). */
+  blink?: boolean
   disabled?: boolean
 }
 
@@ -88,14 +90,15 @@ const padInfos = computed<PadInfo[]>(() => {
         break
       case 'padFx': {
         const p = PAD_FX_PRESETS[i]
-        info = { title: p.name, sub: 'HOLD', color: '#23d5ff', lit: dj.fxStore.activePadFx[deckId.value] === i, disabled: !d.loaded }
+        const on = dj.fxStore.activePadFx[deckId.value] === i
+        info = { title: p.name, sub: on ? 'FX ON' : 'HOLD', color: '#23d5ff', lit: on, blink: on, disabled: !d.loaded }
         break
       }
       case 'beatLoop': {
         const b = PAD_LOOP_SIZES[i]
         const label = b >= 1 ? `${b}` : `1/${Math.round(1 / b)}`
         const isActive = d.loop.active && Math.abs(d.loop.beats - b) < 0.001
-        info = { title: `${label}`, sub: isActive ? 'LOOPING' : 'beats', color: '#ffb020', lit: isActive, disabled: !d.loaded }
+        info = { title: `${label}`, sub: isActive ? 'LOOPING' : 'beats', color: '#ffb020', lit: isActive, blink: isActive, disabled: !d.loaded }
         break
       }
       case 'keyShift': {
@@ -206,7 +209,7 @@ void loopSyncLabel
         v-for="(p, i) in padInfos"
         :key="i"
         class="pad"
-        :class="{ lit: p.lit, active: activePad === i, disabled: p.disabled }"
+        :class="{ lit: p.lit, blink: p.blink, active: activePad === i, disabled: p.disabled }"
         :style="{ '--pad-color': p.color ?? color }"
         :disabled="p.disabled"
         :aria-label="deck.padMode === 'hotCue' ? `Pad ${HOT_CUE_LABELS[i]}` : `Pad ${i + 1} ${p.title}`"

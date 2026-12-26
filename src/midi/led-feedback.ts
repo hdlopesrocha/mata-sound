@@ -2,6 +2,7 @@ import type { MidiService } from './midi-service'
 import type { DjController } from '@/app/dj'
 import { HARDWARE_BEAT_VALUES, meterToHardwareValue } from '@/audio/mixer/mixer-math'
 import { GROOVE_LAYER_IDS, HARDWARE_PAD_MODES, TEMPO_RANGES } from '@/types'
+import { isBeatFxReleaseActive, isScFxGlobalActive, ledBlinkOn } from '@/audio/fx/fx-state'
 
 const PAD_LOOP_SIZES = [1 / 8, 1 / 4, 1 / 2, 1, 2, 4, 8, 16]
 const KEY_SHIFT_PAD_OFFSETS = [-4, -3, -2, -1, 1, 2, 3, 4]
@@ -52,6 +53,11 @@ export class LedFeedback {
     this.send(`${0x90 | channel}:${note}`, [0x90 | channel, note & 0x7f, on ? 0x7f : 0x00], log)
   }
 
+  /** Global LED convention for hardware feedback: active functions blink, inactive are off. */
+  private led(active: boolean): boolean {
+    return ledBlinkOn(active, this.tickCount)
+  }
+
   private cc(channel: number, controller: number, value: number, log = false): void {
     this.send(`cc:${0xb0 | channel}:${controller}`, [0xb0 | channel, controller & 0x7f, Math.max(0, Math.min(127, Math.round(value)))], log)
   }
@@ -74,25 +80,29 @@ export class LedFeedback {
       this.note(i, 64, d.slipMode)
       this.note(i, 23, d.vinylMode)
       this.note(i, 53, d.quantize)
-      this.note(i, 16, d.loop.active)
+      // Loop IN and OUT use the SAME tick phase so they blink synchronously while a loop is active.
+      // A pending manual IN (no complete loop yet) is shown as a steady shift-layer LED on note 76,
+      // never as the blinking loop-active state.
+      const loopLed = this.led(d.loop.active)
+      this.note(i, 16, loopLed)
       this.note(i, 76, d.loop.pendingIn !== null)
-      this.note(i, 17, d.loop.active)
+      this.note(i, 17, loopLed)
       this.note(i, 26, d.keyLock)
       this.note(i, 88, d.sync)
       this.note(i, 92, d.isSyncMaster)
       this.note(i, 101, d.keyShift !== 0)
       // Groove Circuit
       const bank = gs.swapBank === 'A' ? gs.swapBankA : gs.swapBankB
-      for (let b = 0; b < 4; b++) this.note(i, b, bank[b])
+      for (let b = 0; b < 4; b++) this.note(i, b, this.led(gs.activeDrumSlot === b || bank[b]))
       this.note(i, 44, gs.swapBank === 'A')
       this.note(i, 45, gs.swapBank === 'B')
       this.note(i, 46, !gs.swapMulti)
       this.note(i, 47, gs.swapMulti)
       for (let b = 0; b < 4; b++) {
-        this.note(i, 4 + b, Math.abs(gs.drumRollBeats - ROLL_BEATS[b]) < 1e-6)
-        this.note(i, 48 + b, Math.abs(gs.drumTransBeats - ROLL_BEATS[b]) < 1e-6)
+        this.note(i, 4 + b, this.led(Math.abs(gs.drumRollBeats - ROLL_BEATS[b]) < 1e-6))
+        this.note(i, 48 + b, this.led(Math.abs(gs.drumTransBeats - ROLL_BEATS[b]) < 1e-6))
       }
-      this.note(i, 8, gs.captureActive)
+      this.note(i, 8, this.led(gs.captureActive))
       // Channel cue
       this.note(i, 84, channels[i].cue)
 
@@ -108,8 +118,10 @@ export class LedFeedback {
       this.note(i, 111, modeIdx === 7)
       const padCh = 7 + i * 2
       const padShiftCh = padCh + 1
+      const blinkPad = d.padMode === 'padFx' || d.padMode === 'beatLoop'
       for (let pad = 0; pad < 8; pad++) {
-        const on = this.padLedOn(i, d.padMode, pad)
+        const active = this.padLedOn(i, d.padMode, pad)
+        const on = blinkPad ? this.led(active) : active
         const noteNum = modeIdx * 16 + pad
         this.note(padCh, noteNum, on)
         this.note(padShiftCh, noteNum, on)
@@ -136,11 +148,11 @@ export class LedFeedback {
       }
     }
 
-    // Effects section
-    this.note(6, 0, dj.systemStore.settings.colorFxGlobalEnabled)
+    // Effects section — all active functions blink; off functions are steady off.
+    this.note(6, 0, this.led(isScFxGlobalActive(dj.systemStore.settings.colorFxGlobalEnabled)))
     const fx = dj.fxStore.beat
-    this.note(4, 71, fx.active, false)
-    this.note(4, 67, dj.fxStore.releaseHold)
+    this.note(4, 71, this.led(fx.active), false)
+    this.note(4, 67, this.led(isBeatFxReleaseActive(fx, dj.fxStore.releaseHold)))
     const indicator = HARDWARE_BEAT_VALUES[fx.beats] ?? 0
     this.cc(4, 100, indicator, false)
     void TEMPO_RANGES

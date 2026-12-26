@@ -30,6 +30,7 @@ class FxProcessor extends AudioWorkletProcessor {
     this.feedback = 0.5
     this.value = 0 // SC FX bipolar
     this.enabled = true
+    this.feed = true
     this.sc = false
     this.delayL = null
     this.delayR = null
@@ -37,6 +38,7 @@ class FxProcessor extends AudioWorkletProcessor {
     this.histL = null
     this.histR = null
     this.histAbs = 0
+    this.histFilled = 0
     this.grainL = null
     this.grainR = null
     this.grainWrite = 0
@@ -57,10 +59,13 @@ class FxProcessor extends AudioWorkletProcessor {
     this.gateEnv = 0
     this.transEnv = 0
     this.wasActive = false
+    this.wasProcessing = false
     this.rollLen = 0
     this.rollStart = 0
     this.rollPos = 0
+    this.rollPriming = false
     this.brakePos = 0
+    this.brakeDry = false
     this.brakeElapsed = 0
     this.brakeTotal = 1
     this.crushHoldL = 0
@@ -79,13 +84,19 @@ class FxProcessor extends AudioWorkletProcessor {
       hp1L: 0, hp1R: 0,
       flangerL: 0, flangerR: 0,
       phaserX: new Float32Array(12), phaserY: new Float32Array(12),
-      dcL: 0, dcR: 0,
+      // dedicated low-cut echo high-pass states (never shared with filter cutoff smoothing)
+      hpEchoL: 0, hpEchoR: 0,
+      // filter cutoff smoothers (per channel)
+      filterSmoothL: 20000, filterSmoothR: 20000,
     }
   }
 
   onMessage(m) {
     if (!m || !m.type) return
     if (m.type === 'set') {
+      const prevEffect = this.effect
+      const prevActive = this.active
+      const prevEnabled = this.enabled
       const effectChanged = m.effect !== undefined && m.effect !== this.effect
       if (m.effect !== undefined) this.effect = m.effect
       if (m.active !== undefined) this.active = !!m.active
@@ -97,32 +108,48 @@ class FxProcessor extends AudioWorkletProcessor {
       if (m.feedback !== undefined) this.feedback = Math.max(0, Math.min(1, m.feedback))
       if (m.value !== undefined) this.value = Math.max(-1, Math.min(1, m.value))
       if (m.enabled !== undefined) this.enabled = !!m.enabled
-      if (effectChanged) this.resetEffectState()
+      if (m.feed !== undefined) this.feed = !!m.feed
+      // Sound Color FX units are identified by the `sc:` effect prefix; derive the
+      // processing mode from the central effect id so it can never drift out of sync.
+      this.sc = typeof this.effect === 'string' && this.effect.startsWith('sc:')
+      const switchedOffByActive = !this.sc && prevActive && !this.active
+      const switchedOffByEnabled = this.sc && prevEnabled && !this.enabled
+      if (effectChanged || switchedOffByActive || switchedOffByEnabled || prevEffect !== this.effect) {
+        this.resetEffectState()
+      }
     } else if (m.type === 'reset') {
       this.active = false
+      this.resetEffectState()
+    } else if (m.type === 'resetState') {
+      // Clear tails/buffers while keeping the configured active state (used on route changes).
       this.resetEffectState()
     }
   }
 
   resetEffectState() {
     this.st = this.makeStates()
+    this.wasProcessing = false
     if (this.delayL) {
       this.delayL.fill(0)
       this.delayR.fill(0)
     }
+    this.delayWrite = 0
     if (this.histL) {
       this.histL.fill(0)
       this.histR.fill(0)
     }
+    this.histAbs = 0
+    this.histFilled = 0
     if (this.grainL) {
       this.grainL.fill(0)
       this.grainR.fill(0)
     }
+    this.grainWrite = 0
     if (this.rev) {
-      for (const c of this.rev.combL) c.buf.fill(0)
-      for (const c of this.rev.combR) c.buf.fill(0)
-      for (const a of this.rev.apL) a.buf.fill(0)
-      for (const a of this.rev.apR) a.buf.fill(0)
+      for (const c of this.rev.combL) { c.buf.fill(0); c.idx = 0; c.store = 0 }
+      for (const c of this.rev.combR) { c.buf.fill(0); c.idx = 0; c.store = 0 }
+      for (const a of this.rev.apL) { a.buf.fill(0); a.idx = 0 }
+      for (const a of this.rev.apR) { a.buf.fill(0); a.idx = 0 }
     }
     this.grains[0].active = false
     this.grains[1].active = false
@@ -134,9 +161,18 @@ class FxProcessor extends AudioWorkletProcessor {
     this.gateEnv = 0
     this.transEnv = 0
     this.wasActive = false
-    this.filterSmoothL = 20000
-    this.filterSmoothR = 20000
+    this.wasProcessing = false
+    this.rollLen = 0
+    this.rollStart = 0
+    this.rollPos = 0
+    this.rollPriming = false
+    this.brakePos = 0
+    this.brakeElapsed = 0
+    this.brakeDry = false
+    this.crushHoldL = 0
+    this.crushHoldR = 0
     this.crushCounter = 0
+    this.zeroBlock = null
   }
 
   ensureDelay() {
@@ -213,12 +249,27 @@ class FxProcessor extends AudioWorkletProcessor {
 
     const fx = this.effect
     if (fx === 'none' || wetMix <= 0) {
+      // When a previously-processing effect becomes bypassed (wet=0 / knob centred),
+      // clear its internal buffers so no stale tail can re-emerge when re-enabled.
+      if (this.wasProcessing) this.resetEffectState()
       outL.set(inL)
       outR.set(inR)
-      this.wasActive = this.active
+      // No effect is rendering this block: the next processing block starts fresh
+      // (roll/brake must re-anchor at the current history position).
+      this.wasActive = false
       // keep history recording for capture-type effects so activation is seamless
-      if (fx === 'roll' || fx === 'vinylBrake' || fx === 'sc:pitch') this.recordHistory(inL, inR, n, outL, outR, false)
+      if (fx === 'roll' || fx === 'vinylBrake' || fx === 'sc:pitch') this.recordHistory(inL, inR, n)
       return true
+    }
+    this.wasProcessing = true
+    // Release FX cuts the input feed while the effect keeps running its tail on zero input.
+    let feedL = inL
+    let feedR = inR
+    if (!this.feed) {
+      if (!this.zeroBlock || this.zeroBlock.length !== n) this.zeroBlock = new Float32Array(n)
+      else this.zeroBlock.fill(0)
+      feedL = this.zeroBlock
+      feedR = this.zeroBlock
     }
 
     switch (fx) {
@@ -226,63 +277,66 @@ class FxProcessor extends AudioWorkletProcessor {
       case 'echo':
       case 'lowCutEcho':
       case 'pingPong':
-        this.renderEcho(inL, inR, outL, outR, n, wetMix, fx)
+        this.renderEcho(feedL, feedR, outL, outR, n, wetMix, fx)
         break
       case 'reverb':
-        this.renderReverb(inL, inR, outL, outR, n, wetMix)
+      case 'sc:space':
+        this.renderReverb(feedL, feedR, outL, outR, n, wetMix)
         break
       case 'flanger':
-        this.renderFlanger(inL, inR, outL, outR, n, wetMix, 1)
+        this.renderFlanger(feedL, feedR, outL, outR, n, wetMix, 1)
+        break
+      case 'sc:sweep':
+        this.renderFlanger(feedL, feedR, outL, outR, n, wetMix, 2)
         break
       case 'phaser':
-        this.renderPhaser(inL, inR, outL, outR, n, wetMix)
+        this.renderPhaser(feedL, feedR, outL, outR, n, wetMix)
         break
       case 'filter':
       case 'sc:filter':
-        this.renderFilter(inL, inR, outL, outR, n, wetMix)
+        this.renderFilter(feedL, feedR, outL, outR, n, wetMix)
         break
       case 'trans':
-        this.renderTrans(inL, inR, outL, outR, n, wetMix)
+        this.renderTrans(feedL, feedR, outL, outR, n, wetMix)
         break
       case 'roll':
-        this.renderRoll(inL, inR, outL, outR, n, wetMix)
+        this.renderRoll(feedL, feedR, outL, outR, n, wetMix)
         break
       case 'vinylBrake':
-        this.renderBrake(inL, inR, outL, outR, n, wetMix)
+        this.renderBrake(feedL, feedR, outL, outR, n, wetMix)
         break
       case 'bitCrusher':
       case 'sc:crush':
-        this.renderCrusher(inL, inR, outL, outR, n, wetMix, fx === 'sc:crush')
+        this.renderCrusher(feedL, feedR, outL, outR, n, wetMix, fx === 'sc:crush')
         break
       case 'distortion':
-        this.renderDistortion(inL, inR, outL, outR, n, wetMix)
+        this.renderDistortion(feedL, feedR, outL, outR, n, wetMix)
         break
       case 'noise':
       case 'sc:noise':
-        this.renderNoise(inL, inR, outL, outR, n, wetMix)
+        if (!this.feed) {
+          outL.fill(0)
+          outR.fill(0)
+        } else {
+          this.renderNoise(feedL, feedR, outL, outR, n, wetMix)
+        }
         break
       case 'pitch':
       case 'helix':
       case 'spiral':
       case 'sc:pitch':
-        this.renderPitch(inL, inR, outL, outR, n, wetMix, fx)
+        this.renderPitch(feedL, feedR, outL, outR, n, wetMix, fx)
         break
       case 'mobiusSaw':
       case 'mobiusTri':
-        this.renderMobius(inL, inR, outL, outR, n, wetMix, fx === 'mobiusTri')
+        this.renderMobius(feedL, feedR, outL, outR, n, wetMix, fx === 'mobiusTri')
         break
       case 'sc:dubEcho':
-        this.renderEcho(inL, inR, outL, outR, n, wetMix, 'lowCutEcho')
-        break
-      case 'sc:sweep':
-        this.renderFlanger(inL, inR, outL, outR, n, wetMix, 2)
-        break
-      case 'sc:space':
-        this.renderReverb(inL, inR, outL, outR, n, wetMix)
+        this.renderEcho(feedL, feedR, outL, outR, n, wetMix, 'lowCutEcho')
         break
       default:
-        outL.set(inL)
-        outR.set(inR)
+        outL.set(feedL)
+        outR.set(feedR)
         break
     }
     this.wasActive = this.active
@@ -298,6 +352,7 @@ class FxProcessor extends AudioWorkletProcessor {
       this.histR[idx] = inR[i]
       this.histAbs++
     }
+    this.histFilled = Math.min(len, this.histFilled + n)
   }
 
   /* ------------------------------------------------------------ echo family */
@@ -309,13 +364,9 @@ class FxProcessor extends AudioWorkletProcessor {
     const noteSec = this.beatSec * (0.5 + this.time)
     const delaySamples = Math.max(8, Math.min(len - 4, Math.floor(noteSec * sampleRate)))
     const fb = Math.min(0.88, 0.12 + this.feedback * 0.78)
-    const hl = this.st.hp1L
-    const hr = this.st.hp1R
     const hpCoeff = Math.exp((-TWO_PI * (kind === 'lowCutEcho' || kind === 'sc:dubEcho' ? 320 : 20)) / sampleRate)
-    let hpStateL = this.st.dcL
-    let hpStateR = this.st.dcR
-    void hl
-    void hr
+    let hpStateL = this.st.hpEchoL
+    let hpStateR = this.st.hpEchoR
     // Ping-pong uses a single mono delay line mirrored with double delay.
     let w = this.delayWrite
     for (let i = 0; i < n; i++) {
@@ -358,8 +409,8 @@ class FxProcessor extends AudioWorkletProcessor {
       if (w >= len) w = 0
     }
     this.delayWrite = w
-    this.st.dcL = hpStateL
-    this.st.dcR = hpStateR
+    this.st.hpEchoL = hpStateL
+    this.st.hpEchoR = hpStateR
   }
 
   /* ------------------------------------------------------------ reverb */
@@ -520,10 +571,10 @@ class FxProcessor extends AudioWorkletProcessor {
       }
     }
     cutoff = Math.max(30, Math.min(sampleRate / 6.5, cutoff))
-    // smooth cutoff per block (parameter zipper protection)
-    const target = cutoff
-    const smoothL = st.dcL + (target - st.dcL) * 0.25
-    st.dcL = smoothL
+    // smooth cutoff per block (parameter zipper protection) — dedicated filter state
+    const smoothL = st.filterSmoothL + (cutoff - st.filterSmoothL) * 0.25
+    st.filterSmoothL = smoothL
+    st.filterSmoothR = smoothL
     const f = 2 * Math.sin((Math.PI * Math.min(smoothL, sampleRate / 6.5)) / sampleRate)
     const q = 0.55 // damping (resonance ~ Q 1.8)
     for (let i = 0; i < n; i++) {
@@ -535,13 +586,8 @@ class FxProcessor extends AudioWorkletProcessor {
       bandR += f * highR
       const procL = mode === 0 ? lowL : highL
       const procR = mode === 0 ? lowR : highR
-      if (isSc) {
-        outL[i] = inL[i] + (procL - inL[i]) * wet
-        outR[i] = inR[i] + (procR - inR[i]) * wet
-      } else {
-        outL[i] = inL[i] + (procL - inL[i]) * wet
-        outR[i] = inR[i] + (procR - inR[i]) * wet
-      }
+      outL[i] = inL[i] + (procL - inL[i]) * wet
+      outR[i] = inR[i] + (procR - inR[i]) * wet
     }
     st.svfLowL = lowL
     st.svfBandL = bandL
@@ -575,8 +621,16 @@ class FxProcessor extends AudioWorkletProcessor {
     const len = this.histL.length
     if (!this.wasActive) {
       this.rollLen = Math.max(64, Math.min(len - 8, Math.floor(Math.min(1.5, this.beatSec) * sampleRate)))
-      this.rollStart = ((this.histAbs - this.rollLen) % len + len) % len
       this.rollPos = 0
+      if (this.histFilled >= this.rollLen) {
+        this.rollStart = ((this.histAbs - this.rollLen) % len + len) % len
+        this.rollPriming = false
+      } else {
+        // Not enough captured history yet (e.g. cold activation): pass dry audio while
+        // filling the roll window instead of attenuating/silencing the bus.
+        this.rollStart = 0
+        this.rollPriming = true
+      }
     }
     for (let i = 0; i < n; i++) {
       // record input (for future rolls)
@@ -584,6 +638,17 @@ class FxProcessor extends AudioWorkletProcessor {
       this.histL[widx] = inL[i]
       this.histR[widx] = inR[i]
       this.histAbs++
+      if (this.histFilled < len) this.histFilled++
+      if (this.rollPriming) {
+        outL[i] = inL[i]
+        outR[i] = inR[i]
+        if (this.histFilled >= this.rollLen) {
+          this.rollStart = ((this.histAbs - this.rollLen) % len + len) % len
+          this.rollPos = 0
+          this.rollPriming = false
+        }
+        continue
+      }
       let ridx = this.rollStart + this.rollPos
       if (ridx >= len) ridx -= len
       const rl = this.histL[ridx]
@@ -599,9 +664,10 @@ class FxProcessor extends AudioWorkletProcessor {
     this.ensureHistory()
     const len = this.histL.length
     if (!this.wasActive) {
-      this.brakePos = this.histAbs - 2
+      this.brakePos = Math.max(0, this.histAbs - 2)
       this.brakeElapsed = 0
       this.brakeTotal = Math.max(0.25, Math.min(2.2, this.beatSec * 2))
+      this.brakeDry = this.histFilled < 64
     }
     const totalSamples = this.brakeTotal * sampleRate
     for (let i = 0; i < n; i++) {
@@ -609,6 +675,12 @@ class FxProcessor extends AudioWorkletProcessor {
       this.histL[widx] = inL[i]
       this.histR[widx] = inR[i]
       this.histAbs++
+      if (this.histFilled < len) this.histFilled++
+      if (this.brakeDry) {
+        outL[i] = inL[i]
+        outR[i] = inR[i]
+        continue
+      }
       const t = this.brakeElapsed / totalSamples
       const speed = t >= 1 ? 0 : Math.pow(1 - t, 1.7)
       this.brakeElapsed++
@@ -768,7 +840,8 @@ class FxProcessor extends AudioWorkletProcessor {
       this.lfoPhase += 1 / (cycle * sampleRate)
       if (this.lfoPhase >= 1) this.lfoPhase -= 1
       const p = this.lfoPhase
-      const lfo = triangle ? 1 - 4 * Math.abs(p - 0.5) : (p < 0.5 ? p * 2 : 2 - p * 2) * 2 - 1
+      // Mobius Saw = rising linear ramp; Mobius Tri = symmetric triangle (distinct DSP).
+      const lfo = triangle ? 1 - 4 * Math.abs(p - 0.5) : 2 * p - 1
       const fc = Math.max(60, Math.min(sampleRate / 7, 320 * Math.pow(2, lfo * 3 * amount)))
       const f = 2 * Math.sin((Math.PI * fc) / sampleRate)
       const q = 0.35

@@ -96,6 +96,10 @@ export interface DeckTelemetry {
   loopActive: boolean
   loopStartSec: number
   loopEndSec: number
+  /** Slip-loop / loop-roll region reported by the deck worklet. */
+  rollActive: boolean
+  rollStartSec: number
+  rollEndSec: number
   slipActive: boolean
   scratchActive: boolean
   searching: boolean

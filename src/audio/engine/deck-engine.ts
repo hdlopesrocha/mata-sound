@@ -48,6 +48,9 @@ export class DeckEngine {
       loopActive: false,
       loopStartSec: 0,
       loopEndSec: 0,
+      rollActive: false,
+      rollStartSec: 0,
+      rollEndSec: 0,
       slipActive: false,
       scratchActive: false,
       searching: false,
@@ -97,6 +100,9 @@ export class DeckEngine {
     t.loopActive = s.loopActive
     t.loopStartSec = s.loopStartSec
     t.loopEndSec = s.loopEndSec
+    t.rollActive = !!s.rollActive
+    t.rollStartSec = typeof s.rollStartSec === 'number' ? s.rollStartSec : 0
+    t.rollEndSec = typeof s.rollEndSec === 'number' ? s.rollEndSec : 0
     t.slipActive = s.slipActive
     t.scratchActive = s.scratchActive
     t.load = s.load
@@ -231,7 +237,11 @@ export class DeckEngine {
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
     const dt = Math.min(0.25, Math.max(0, (now - t.statusAtMs) / 1000))
     let pos = t.positionSec + dt * t.tempoRate * t.direction
-    if (t.loopActive && t.loopEndSec - t.loopStartSec >= 0.001) {
+    if (t.rollActive && t.rollEndSec - t.rollStartSec >= 0.001) {
+      const len = t.rollEndSec - t.rollStartSec
+      const x = pos - t.rollStartSec
+      pos = t.rollStartSec + ((x % len) + len) % len
+    } else if (t.loopActive && t.loopEndSec - t.loopStartSec >= 0.001) {
       const len = t.loopEndSec - t.loopStartSec
       if (pos >= t.loopEndSec && t.positionSec < t.loopEndSec) {
         pos = t.loopStartSec + ((pos - t.loopEndSec) % len)

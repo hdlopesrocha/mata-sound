@@ -38,3 +38,8 @@ declare module '*.ts?worker&url' {
   const src: string
   export default src
 }
+
+declare module '*.frag?raw' {
+  const src: string
+  export default src
+}

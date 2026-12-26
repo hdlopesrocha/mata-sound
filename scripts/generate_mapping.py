@@ -125,16 +125,16 @@ simple("B1", "SMART ROTARY SELECTOR", "browse", "Rotary encoder with push and 4-
        [dict(row=35, shift=False, action="browse.rotate", interaction="relative-encoder", transform="relative-browse"),
         dict(row=36, shift=True, action="browse.rotate", interaction="relative-encoder", transform="relative-browse",
              description="With SHIFT: waveform zoom (as on the DDJ-FLX6 family)"),
-        dict(row=37, shift=False, action="browse.tiltUp", interaction="button-push", transform="momentary", description="Tilt forward"),
-        dict(row=38, shift=True, action="browse.tiltUp", interaction="button-push", transform="momentary", description="SHIFT + tilt forward"),
-        dict(row=39, shift=False, action="browse.tiltDown", interaction="button-push", transform="momentary", description="Tilt backward"),
-        dict(row=40, shift=True, action="browse.tiltDown", interaction="button-push", transform="momentary", description="SHIFT + tilt backward"),
-        dict(row=41, shift=False, action="browse.tiltLeft", interaction="button-push", transform="momentary", description="Tilt to the left"),
-        dict(row=42, shift=True, action="browse.tiltLeft", interaction="button-push", transform="momentary", description="SHIFT + tilt left"),
-        dict(row=43, shift=False, action="browse.tiltRight", interaction="button-push", transform="momentary", description="Tilt to the right"),
-        dict(row=44, shift=True, action="browse.tiltRight", interaction="button-push", transform="momentary", description="SHIFT + tilt right"),
-        dict(row=45, shift=False, action="browse.press", interaction="button-push", transform="momentary", description="Press (push) the selector"),
-        dict(row=46, shift=True, action="browse.press", interaction="button-push", transform="momentary", description="SHIFT + press")],
+        dict(row=37, shift=False, action="browse.tiltUp", interaction="button-push", transform="momentary", description="Tilt forward: move browser selection up"),
+        dict(row=38, shift=True, action="browse.tiltUp", interaction="button-push", transform="momentary", description="SHIFT + tilt forward: move browser selection up"),
+        dict(row=39, shift=False, action="browse.tiltDown", interaction="button-push", transform="momentary", description="Tilt backward: move browser selection down"),
+        dict(row=40, shift=True, action="browse.tiltDown", interaction="button-push", transform="momentary", description="SHIFT + tilt backward: move browser selection down"),
+        dict(row=41, shift=False, action="browse.tiltLeft", interaction="button-push", transform="momentary", description="Tilt left: BACK / previous browser panel or list"),
+        dict(row=42, shift=True, action="browse.tiltLeft", interaction="button-push", transform="momentary", description="SHIFT + tilt left: focus previous deck"),
+        dict(row=43, shift=False, action="browse.tiltRight", interaction="button-push", transform="momentary", description="Tilt right: enter selected playlist/folder or confirm selected track"),
+        dict(row=44, shift=True, action="browse.tiltRight", interaction="button-push", transform="momentary", description="SHIFT + tilt right: focus next deck"),
+        dict(row=45, shift=False, action="browse.press", interaction="button-push", transform="momentary", description="Push: open selected playlist/folder or load selected track to focused deck"),
+        dict(row=46, shift=True, action="browse.press", interaction="button-push", transform="momentary", description="SHIFT + push: previous browser view")],
        fb_cap="none",
        notes="Community note: openDJ/rekordbox report note 0x3E (62) instead of 0x2E (46) for tilt-right; both are mapped (the 62 alias is not in the official PDF).")
 # Community-observed alias for tilt-right (not part of the official list; explicitly flagged)
@@ -142,17 +142,17 @@ controls[-1]["variants"].append({"shift": False, "channels": [6], "type": "note"
                                  "transform": "momentary", "action": "browse.tiltRight",
                                  "description": "Tilt to the right - alias note 0x3E (rekordbox disagreement, community-observed, not in the official PDF)"})
 simple("B2", "DISCOVER", "browse", "Button",
-       [dict(row=47, shift=False, action="browse.discover", interaction="button-push", transform="momentary"),
-        dict(row=48, shift=True, action="browse.discover", interaction="button-push", transform="momentary")], fb_cap="none")
+       [dict(row=47, shift=False, action="browse.discover", interaction="button-push", transform="momentary", description="DISCOVER: toggle real library recommendations based on currently playing tracks"),
+        dict(row=48, shift=True, action="browse.discover", interaction="button-push", transform="momentary", description="DISCOVER: toggle real library recommendations based on currently playing tracks")], fb_cap="none")
 simple("B3", "BACK", "browse", "Button",
-       [dict(row=49, shift=False, action="browse.back", interaction="button-push", transform="momentary"),
-        dict(row=50, shift=True, action="browse.back", interaction="button-push", transform="momentary")], fb_cap="none")
+       [dict(row=49, shift=False, action="browse.back", interaction="button-push", transform="momentary", description="BACK: return to previous browser state/panel, preserving selection"),
+        dict(row=50, shift=True, action="browse.back", interaction="button-push", transform="momentary", description="BACK: return to previous browser state/panel, preserving selection")], fb_cap="none")
 simple("B4", "VIEW", "browse", "Button",
-       [dict(row=51, shift=False, action="view.switchLayout", interaction="button-push", transform="momentary"),
-        dict(row=52, shift=True, action="view.switchLayout", interaction="button-push", transform="momentary")], fb_cap="none")
+       [dict(row=51, shift=False, action="view.switchLayout", interaction="button-push", transform="momentary", description="VIEW: cycle browser layouts (Library / Playlists / Folders / Expanded)"),
+        dict(row=52, shift=True, action="view.switchLayout", interaction="button-push", transform="momentary", description="SHIFT + VIEW: switch Studio/Wide workspace layout")], fb_cap="none")
 simple("B5", "PREVIEW", "browse", "Button",
-       [dict(row=56, shift=False, action="library.preview", interaction="button-push", transform="momentary"),
-        dict(row=57, shift=True, action="library.preview", interaction="button-push", transform="momentary")], fb_cap="none")
+       [dict(row=56, shift=False, action="library.preview", interaction="button-push", transform="momentary", description="PREVIEW: toggle cue/phones preview of the selected track"),
+        dict(row=57, shift=True, action="library.preview", interaction="button-push", transform="momentary", description="SHIFT + PREVIEW: pause/resume preview")], fb_cap="none")
 for deck_idx, (n, sn) in enumerate([(58, 59), (60, 61), (62, 63), (64, 65)]):
     simple(f"B6:{deck_idx+1}", f"LOAD {deck_idx+1}", "browse", "Track load button",
            [dict(row=n, shift=False, action="library.loadToDeck", interaction="button-push", transform="momentary", fixed_deck=deck_idx),
@@ -192,10 +192,10 @@ simple("D6", "QUANTIZE", "deck", "QUANTIZE button",
         dict(row=82, shift=True, action="deck.tapTempo", interaction="button-push", transform="momentary",
              description="With SHIFT: tap tempo for the track beat grid")], fb_cap="documented")
 simple("D7", "IN / 4 BEAT", "deck", "Loop In / 4 Beat Loop button",
-       [dict(row=83, shift=False, action="deck.autoLoop4", interaction="button-push", transform="momentary", long_press=20,
-             description="Press: 4-beat auto loop (or exit active loop); long press (note 20): Loop In"),
+       [dict(row=83, shift=False, action="deck.loopIn", interaction="button-push", transform="momentary", long_press=20,
+             description="Short press: manual loop IN point (playback continues, wait for OUT); hold 3 s: automatic 4-beat loop from the press position"),
         dict(row=84, shift=True, action="deck.loopIn", interaction="button-push", transform="momentary", description="SHIFT: Loop In"),
-        dict(row=85, shift=False, action="deck.loopIn", interaction="button-push", transform="momentary", description="Long press: Loop In")],
+        dict(row=85, shift=False, action="deck.loopIn", interaction="button-push", transform="momentary", description="Firmware long-press companion note (keeps the IN hold gesture alive; handled with note 16)")],
        fb_cap="documented")
 simple("D8", "OUT", "deck", "Loop Out button",
        [dict(row=86, shift=False, action="deck.loopOut", interaction="button-push", transform="momentary"),
@@ -261,20 +261,20 @@ simple("G1", "GAIN (Groove Circuit)", "groove-circuit", "Groove Circuit GAIN kno
        [dict(row=121, shift=False, action="groove.gain", interaction="absolute-knob-14", transform="absolute-14", lsb=50)], fb_cap="none")
 for i, (n, sn) in enumerate([(122, 123), (124, 125), (126, 127), (128, 129)]):
     simple(f"G{2+i}", f"DRUM SWAP {i+1}", "groove-circuit", "Groove Circuit DRUM SWAP button",
-           [dict(row=n, shift=False, action="groove.drumSwap", interaction="button-toggle", transform="toggle", pad_index=i),
-            dict(row=sn, shift=True, action="groove.swapShift", interaction="button-push", transform="momentary", pad_index=i)], fb_cap="documented")
+           [dict(row=n, shift=False, action="groove.drumSwap", interaction="button-toggle", transform="toggle", pad_index=i, description=f"DRUM SWAP {i+1}: toggle assigned captured-loop drums replacement (empty slot: legacy bank swap)"),
+            dict(row=sn, shift=True, action="groove.swapShift", interaction="button-push", transform="momentary", pad_index=i, description="SHIFT + DRUM SWAP: legacy bank A/B / Single/Multi select")], fb_cap="documented")
 simple("G6", "CAPTURE", "groove-circuit", "Groove Circuit CAPTURE button",
-       [dict(row=130, shift=False, action="groove.capture", interaction="button-push", transform="momentary"),
-        dict(row=131, shift=True, action="groove.captureLength", interaction="button-push", transform="momentary")], fb_cap="documented")
+       [dict(row=130, shift=False, action="groove.capture", interaction="button-push", transform="momentary", description="CAPTURE: extract bar-aligned drums loop to the reusable loop bank / toggle preview loop"),
+        dict(row=131, shift=True, action="groove.captureLength", interaction="button-push", transform="momentary", description="SHIFT + CAPTURE: cycle capture length 1/2/4/8 bars")], fb_cap="documented")
 for i, (n, sn) in enumerate([(132, 133), (134, 135), (136, 137), (138, 139)]):
     simple(f"G{7+i}", f"DRUM ROLL {i+1}", "groove-circuit", "Groove Circuit DRUM ROLL button (momentary while held)",
            [dict(row=n, shift=False, action="groove.drumRoll", interaction="button-push", transform="momentary", pad_index=i),
             dict(row=sn, shift=True, action="groove.drumTrans", interaction="button-push", transform="momentary", pad_index=i)], fb_cap="documented")
 simple("G11", "DRUM RELEASE", "groove-circuit", "Groove Circuit DRUM RELEASE (tilt forward / backward)",
-       [dict(row=140, shift=False, action="groove.drumRelease", interaction="button-push", transform="momentary", pad_index=0, description="Tilt forward: echo release while held"),
-        dict(row=141, shift=True, action="groove.drumRelease", interaction="button-push", transform="momentary", pad_index=1, description="SHIFT + tilt forward: reverb release while held"),
-        dict(row=142, shift=False, action="groove.drumRelease", interaction="button-push", transform="momentary", pad_index=0, description="Tilt backward: echo release while held"),
-        dict(row=143, shift=True, action="groove.drumRelease", interaction="button-push", transform="momentary", pad_index=1, description="SHIFT + tilt backward: reverb release while held")],
+       [dict(row=140, shift=False, action="groove.drumRelease", interaction="button-push", transform="momentary", pad_index=0, description="Tilt forward: echo release while held (respects LOCK)"),
+        dict(row=141, shift=True, action="groove.drumRelease", interaction="button-push", transform="momentary", pad_index=1, description="SHIFT + tilt forward: reverb release while held (respects LOCK)"),
+        dict(row=142, shift=False, action="groove.drumRelease", interaction="button-push", transform="momentary", pad_index=0, description="Tilt backward: echo release while held (respects LOCK)"),
+        dict(row=143, shift=True, action="groove.drumRelease", interaction="button-push", transform="momentary", pad_index=1, description="SHIFT + tilt backward: reverb release while held (respects LOCK)")],
        fb_cap="none", notes="Tilt forward and backward both send note 36 without SHIFT; the two directions are indistinguishable in MIDI-IN.")
 
 # ------------------------------------------------------------------ MIXER

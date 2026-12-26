@@ -41,7 +41,7 @@ const server = spawn('npx', ['vite', 'preview', '--port', String(port), '--host'
 let exitCode = 0
 try {
   await waitForPort(port)
-  for (const script of ['smoke.mjs', 'cue-regression.mjs', 'cue-edge.mjs', 'real-user.mjs']) {
+  for (const script of ['smoke.mjs', 'cue-regression.mjs', 'cue-edge.mjs', 'real-user.mjs', 'loops.mjs', 'effects.mjs', 'visuals.mjs', 'grv6-top.mjs']) {
     console.log(`→ running browser e2e test ${script} against http://127.0.0.1:${port}`)
     const res = spawnSync('node', ['tests/e2e/' + script], {
       stdio: 'inherit',

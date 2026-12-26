@@ -1,6 +1,8 @@
 import type { MidiActionEvent } from '@/types'
+import { DECK_LABELS } from '@/types'
 import { clamp } from '@/utils/audio-math'
 import { getDj } from '@/app/dj'
+import { MidiLoopInRouter } from '@/audio/decks/loop-gesture'
 
 /**
  * Translates mapped MIDI action events (from the official DDJ-GRV6 profile)
@@ -10,7 +12,31 @@ import { getDj } from '@/app/dj'
 export class MidiActionDispatcher {
   /** Jog loop-out adjust mode per deck (D8 + SHIFT toggle). */
   private loopAdjustOut = [false, false, false, false]
-  /** Last stem pad press time (not needed for logic, kept for debouncing hardware bounce). */
+  /** Hardware DRUM RELEASE hold-to-LOCK gesture state (holding ≥ 650 ms latches the release). */
+  private releaseLockTimers: Array<ReturnType<typeof setTimeout> | null> = [null, null, null, null]
+  private releaseHoldStarted = [false, false, false, false]
+  private static readonly RELEASE_LOCK_HOLD_MS = 650
+  /** Hardware IN/4 BEAT press-duration detector (short press = manual IN, 3 s hold = 4-beat auto loop). */
+  private readonly loopInRouter = new MidiLoopInRouter({
+    capturePosition: (deck) => {
+      const dj = getDj()
+      return dj.deck(deck).loaded ? dj.exactPosition(deck) : null
+    },
+    onShortPress: (deck, position) => {
+      const dj = getDj()
+      if (dj.deck(deck).loaded) dj.loopIn(deck, position)
+    },
+    onLongPress: (deck, position) => {
+      const dj = getDj()
+      if (dj.deck(deck).loaded) dj.startAutoLoop(deck, 4, position)
+    },
+  })
+
+  /** Cancel a pending hardware IN gesture (called when the deck is unloaded / replaced). */
+  cancelLoopInGesture(deck?: number): void {
+    if (deck === undefined) this.loopInRouter.cancelAll()
+    else this.loopInRouter.cancel(deck)
+  }
 
   dispatch(ev: MidiActionEvent): void {
     const dj = getDj()
@@ -19,56 +45,57 @@ export class MidiActionDispatcher {
     switch (ev.action) {
       /* ---------------- browse / global */
       case 'browse.rotate': {
-        const delta = ev.delta ?? 0
-        if (ev.shift) {
-          // SHIFT + rotary: waveform zoom
-          const s = dj.systemStore.settings
-          s.waveformZoom = clamp(s.waveformZoom + delta * 0.05, 0.5, 4)
-        } else {
-          const sens = dj.systemStore.settings.encoderSensitivity || 1
-          const step = dj.systemStore.settings.browseAcceleration && Math.abs(delta) >= 4 ? Math.sign(delta) * 2 : delta
-          dj.scrollLibrary(Math.round(step * sens) || Math.sign(delta))
-        }
+        dj.browseRotate(ev.delta ?? 0, ev.shift)
         return
       }
       case 'browse.tiltUp':
-        if (pressed) dj.scrollLibrary(-1)
+        if (pressed) dj.browseMove(-1)
         return
       case 'browse.tiltDown':
-        if (pressed) dj.scrollLibrary(1)
+        if (pressed) dj.browseMove(1)
         return
       case 'browse.tiltLeft':
-        if (pressed) dj.focusDeckRelative(-1)
+        if (pressed) {
+          if (ev.shift) dj.focusDeckRelative(-1)
+          else dj.browseBack()
+        }
         return
       case 'browse.tiltRight':
-        if (pressed) dj.focusDeckRelative(1)
+        if (pressed) {
+          if (ev.shift) dj.focusDeckRelative(1)
+          else dj.browseEnter()
+        }
         return
       case 'browse.press':
         if (pressed) {
-          if (ev.shift) dj.libraryStore.cyclePanel(-1)
-          else dj.loadSelectedToDeck(dj.deckStore.focusedDeck)
+          if (ev.shift) dj.cycleBrowseView(-1)
+          else dj.browsePress()
         }
         return
       case 'browse.discover':
-        if (pressed) dj.libraryStore.discoverOpen = !dj.libraryStore.discoverOpen
+        if (pressed) dj.toggleDiscover()
         return
       case 'browse.back':
-        if (pressed) {
-          if (dj.libraryStore.discoverOpen) dj.libraryStore.discoverOpen = false
-          else dj.libraryStore.cyclePanel(-1)
-        }
+        if (pressed) dj.browseBack()
         return
       case 'view.switchLayout':
         if (pressed) {
-          const s = dj.systemStore.settings
-          s.layout = s.layout === 'studio' ? 'wide' : 'studio'
+          if (ev.shift) {
+            const s = dj.systemStore.settings
+            s.layout = s.layout === 'studio' ? 'wide' : 'studio'
+          } else {
+            dj.cycleBrowseView()
+          }
         }
         return
       case 'library.preview':
-        if (pressed) void dj.togglePreview()
+        if (pressed) {
+          if (ev.shift) void dj.togglePreviewPause()
+          else void dj.togglePreview()
+        }
         return
       case 'library.loadToDeck':
-        if (pressed && ev.deck !== null) void dj.loadSelectedToDeck(deck, ev.shift)
+        if (pressed && ev.deck !== null) void dj.browseLoad(deck, { play: ev.shift })
         return
 
       /* ---------------- deck transport */
@@ -136,11 +163,33 @@ export class MidiActionDispatcher {
 
       /* ---------------- loops */
       case 'deck.autoLoop4':
+        // Kept for custom mappings / bindings that explicitly request an immediate 4-beat loop.
         if (pressed) dj.autoLoopToggle(deck, 4)
         return
-      case 'deck.loopIn':
-        if (pressed) dj.loopIn(deck)
+      case 'deck.loopIn': {
+        // Hardware D7 IN/4 BEAT (note 16): short press selects manual IN, 3-second hold starts
+        // the automatic 4-beat loop. Note 20 is the firmware's long-press companion and only
+        // keeps the note-16 gesture alive; SHIFT + IN/4 BEAT (note 76) is an immediate manual IN.
+        const isNote = ev.message?.type !== 'cc'
+        const noteNumber = isNote ? ev.message?.number : null
+        if (ev.controlId === 'D7' && noteNumber === 16) {
+          if (pressed) this.loopInRouter.press(deck)
+          else this.loopInRouter.release(deck)
+          return
+        }
+        if (ev.controlId === 'D7' && noteNumber === 20) {
+          if (pressed) this.loopInRouter.holdAliasPress(deck)
+          else this.loopInRouter.holdAliasRelease(deck)
+          return
+        }
+        if (pressed) {
+          // SHIFT + IN/4 BEAT (or any custom binding): immediate manual IN point; cancel any
+          // in-flight primary gesture so a later release cannot overwrite it.
+          this.loopInRouter.cancel(deck)
+          dj.loopIn(deck)
+        }
         return
+      }
       case 'deck.loopOut':
         if (pressed) dj.loopOut(deck)
         return
@@ -245,8 +294,46 @@ export class MidiActionDispatcher {
       case 'groove.drumTrans':
         if (ev.padIndex !== undefined) dj.grooveDrumTrans(deck, ev.padIndex, pressed)
         return
-      case 'groove.drumRelease':
-        dj.grooveDrumRelease(deck, ev.padIndex === 1 ? 2 : 1, pressed)
+      case 'groove.drumRelease': {
+        const mode = ev.padIndex === 1 ? 2 : 1
+        if (pressed) {
+          if (this.releaseLockTimers[deck]) {
+            clearTimeout(this.releaseLockTimers[deck]!)
+            this.releaseLockTimers[deck] = null
+          }
+          if (dj.grooveStore.decks[deck].drumReleaseLock) {
+            // Pressing DRUM RELEASE while latched releases the lock (matches on-screen behaviour).
+            dj.setGrooveReleaseLock(deck, false)
+            this.releaseHoldStarted[deck] = false
+            return
+          }
+          dj.grooveDrumRelease(deck, mode, true)
+          this.releaseHoldStarted[deck] = true
+          // No dedicated hardware LOCK message exists: holding DRUM RELEASE latches LOCK.
+          this.releaseLockTimers[deck] = setTimeout(() => {
+            this.releaseLockTimers[deck] = null
+            if (!this.releaseHoldStarted[deck]) return
+            dj.setGrooveReleaseLock(deck, true)
+            dj.systemStore.toast(
+              `Deck ${DECK_LABELS[deck]}: DRUM RELEASE LOCK latched (hold gesture)`,
+              'info',
+              1500,
+            )
+          }, MidiActionDispatcher.RELEASE_LOCK_HOLD_MS)
+          return
+        }
+        if (this.releaseLockTimers[deck]) {
+          clearTimeout(this.releaseLockTimers[deck]!)
+          this.releaseLockTimers[deck] = null
+        }
+        if (this.releaseHoldStarted[deck]) {
+          this.releaseHoldStarted[deck] = false
+          dj.grooveDrumRelease(deck, mode, false)
+        }
+        return
+      }
+      case 'groove.releaseLock':
+        if (pressed) dj.setGrooveReleaseLock(deck)
         return
 
       /* ---------------- mixer */

@@ -11,15 +11,14 @@ import type {
   FxRoute,
   GrooveLayerEffect,
   GrooveLayerId,
+  GrooveLoopMeta,
   HotCue,
-  LoopState,
   PadModeId,
   ScFxType,
   TempoRange,
 } from '@/types'
 import { DECK_LABELS, GROOVE_LAYER_IDS, HARDWARE_PAD_MODES, TEMPO_RANGES } from '@/types'
 import {
-  autoLoopBounds,
   beatJumpTarget,
   beatJumpTarget as _beatJumpTarget,
   beatsToSeconds,
@@ -33,7 +32,6 @@ import {
   PAD_LOOP_SIZES,
   phaseAlignOffsetSeconds,
   phaseErrorBeats,
-  quantizeTime,
   rollBounds,
   secondsToBeat,
   beatDuration,
@@ -42,6 +40,19 @@ import { clamp, knobToBipolar, trimPositionToDb } from '@/utils/audio-math'
 import { clonePlain } from '@/utils/clone'
 import { semitoneDistance } from '@/utils/music-key'
 import { cuePlacementPosition, cueTriggerPosition } from '@/audio/decks/cue-targets'
+import { isScFxChannelArmed, isScFxChannelActive } from '@/audio/fx/fx-state'
+import {
+  loopBeatDuration,
+  loopBeatsToSeconds,
+  planAdjustLoopEnd,
+  planAutoLoop,
+  planExitLoop,
+  planManualLoopIn,
+  planManualLoopOut,
+  planReloop,
+  planResizeLoop,
+  type LoopContext,
+} from '@/audio/decks/loop-state'
 import {
   clearHolds,
   createTransportFlags,
@@ -62,8 +73,19 @@ import {
 } from '@/audio/decks/playback-state'
 import { getAudioEngine } from '@/audio/engine/audio-engine'
 import type { AudioEngine } from '@/audio/engine/audio-engine'
+import { grooveLoopBank, MAX_GROOVE_LOOPS } from '@/audio/engine/groove-loop-bank'
 import { HARDWARE_BEAT_VALUES } from '@/audio/mixer/mixer-math'
 import { assetStore } from '@/services/db'
+import {
+  clearGrooveLoopRecords,
+  deleteGrooveLoopRecord,
+  loadGrooveLoopRecords,
+  loadGrooveLoopsState,
+  saveGrooveLoopRecord,
+  saveGrooveLoopsState,
+  type GrooveLoopRecord,
+  type GrooveLoopsStateRecord,
+} from '@/services/groove-loop-repo'
 import { saveTrack, saveHistoryEntry, saveSettingsRecord, saveTrack as persistTrack } from '@/services/track-repo'
 import { useDeckStore } from '@/stores/deck'
 import { useMixerStore } from '@/stores/mixer'
@@ -114,6 +136,13 @@ export class DjController {
   private lastAppliedFxBeatSec = 0
   private lastAppliedScBeatSec = 0
   private lastGrooveBeatSec = [0, 0, 0, 0]
+  private grooveReleaseHeld = [false, false, false, false]
+  private grooveTransportState = [false, false, false, false]
+  private grooveLoopSeq = 0
+  private groovePersistChain: Promise<void> = Promise.resolve()
+  private browseLoadLastPressAt = [-1e9, -1e9, -1e9, -1e9]
+  private browseLoadPromise: Array<Promise<boolean> | null> = [null, null, null, null]
+  private browseLoadArmTimers: Array<ReturnType<typeof setTimeout> | null> = [null, null, null, null]
   private lastLimiterUpdate = 0
   private micStream: MediaStream | null = null
   private reloading = false
@@ -159,6 +188,11 @@ export class DjController {
     } catch (err) {
       console.warn('[dj] settings load failed', err)
     }
+    // Restore captured drum loops + DRUM SWAP slot assignments from IndexedDB.
+    const restoredLoops = await this.restoreGrooveLoops()
+    if (restoredLoops > 0) {
+      s.toast(`Restored ${restoredLoops} captured drum loop${restoredLoops === 1 ? '' : 's'}`, 'info', 1800)
+    }
     this.bindEngineEvents()
     try {
       await this.engine.initialize({
@@ -177,6 +211,7 @@ export class DjController {
     // Apply initial mixer / fx / groove / routing state to the graph
     this.applyAllMixerToEngine()
     this.applyAllGrooveToEngine()
+    this.syncAllGrooveDrumSlots()
     this.applyBeatFxToEngine()
     this.applyAllScFxToEngine()
     this.applyScratchConfig()
@@ -240,11 +275,70 @@ export class DjController {
       g.captureActive = state.active
       g.captureHasData = state.hasData
       g.captureBars = state.bars
-      if (state.active) {
+      if (state.error) {
+        g.captureStatus = 'error'
+        g.captureError = state.error
+        this.systemStore.toast(`Deck ${DECK_LABELS[deck]}: ${state.error}`, 'warning', 2800)
+      } else if (state.active) {
+        g.captureStatus = 'capturing'
+        g.captureError = null
         g.lastCaptureAt = Date.now()
-        this.systemStore.toast(`Deck ${DECK_LABELS[deck]}: captured ${state.bars} bar loop`, 'success', 2000)
-      } else if (state.error) {
-        this.systemStore.toast(state.error, 'warning', 2500)
+        this.systemStore.toast(`Deck ${DECK_LABELS[deck]}: capturing ${state.bars} bar drum loop…`, 'info', 1300)
+      } else {
+        g.captureStatus = g.captureStatus === 'error' ? 'error' : 'idle'
+        g.captureError = null
+      }
+    })
+    e.events.on('groove:capture-buffer', ({ deck, left, right, sampleRate, bars, beats, captureBeatSec }) => {
+      const deckId = deck as DeckId
+      const gs = this.grooveStore.decks[deckId]
+      const d = this.deck(deckId)
+      const id = `loop-${Date.now().toString(36)}-${++this.grooveLoopSeq}`
+      const durationSec = left.length / Math.max(1, sampleRate)
+      const meta: GrooveLoopMeta = {
+        id,
+        name: `${d.title || 'Track'} · ${bars} bar${bars > 1 ? 's' : ''} drums`,
+        sourceTitle: d.title || 'Track',
+        sourceDeck: deckId,
+        bars,
+        beats,
+        durationSec,
+        bpmAtCapture: 60 / Math.max(0.05, captureBeatSec),
+        sampleRate,
+        createdAt: Date.now(),
+      }
+      const loopBuffer = { id, left, right, sampleRate, beats, captureBeatSec, durationSec }
+      grooveLoopBank.add(loopBuffer)
+      this.grooveStore.capturedLoops.push(meta)
+      void saveGrooveLoopRecord(meta, loopBuffer)
+      // Bound captured-loop storage and detach evicted loops from every slot.
+      while (this.grooveStore.capturedLoops.length > MAX_GROOVE_LOOPS) {
+        const old = this.grooveStore.capturedLoops.shift()!
+        grooveLoopBank.remove(old.id)
+        void deleteGrooveLoopRecord(old.id)
+        for (const did of [0, 1, 2, 3] as DeckId[]) {
+          const deckState = this.grooveStore.decks[did]
+          for (let s = 0; s < 4; s++) {
+            if (deckState.drumSlotLoopIds[s] === old.id) this.assignGrooveDrumSlot(did, s, null, false)
+          }
+        }
+      }
+      let slot = gs.captureTargetSlot
+      if (slot === null || slot === undefined || slot < 0 || slot > 3) {
+        slot = gs.drumSlotLoopIds.findIndex((x) => x === null)
+        if (slot < 0) slot = 0
+      }
+      const assigned = this.assignGrooveDrumSlot(deckId, slot, id, false)
+      if (!assigned) this.saveGrooveLoopsState()
+      gs.captureStatus = 'success'
+      gs.captureError = null
+      gs.lastCaptureAt = Date.now()
+      if (assigned) {
+        this.systemStore.toast(
+          `Deck ${DECK_LABELS[deckId]}: captured ${bars} bar${bars > 1 ? 's' : ''} drum loop → DRUM SWAP ${slot + 1}`,
+          'success',
+          2400,
+        )
       }
     })
     e.events.on('recorder:started', (p) => {
@@ -369,7 +463,7 @@ export class DjController {
     return blob.arrayBuffer()
   }
 
-  async loadTrackToDeck(trackId: string, deckId: DeckId, opts: { play?: boolean; startSec?: number } = {}): Promise<boolean> {
+  async loadTrackToDeck(trackId: string, deckId: DeckId, opts: { play?: boolean; startSec?: number; copyPerformanceFrom?: DeckId } = {}): Promise<boolean> {
     const track = this.libraryStore.trackById(trackId)
     const d = this.deck(deckId)
     if (!track) {
@@ -422,8 +516,7 @@ export class DjController {
     eng.decks[deckId].pause()
     eng.decks[deckId].setLoop(false, 0, 0)
     eng.decks[deckId].slipLoopEnd()
-    eng.grooves[deckId].reset()
-    this.grooveStore.decks[deckId].captureActive = false
+    this.resetGrooveRuntime(deckId, false)
     try {
       deck.loadingProgress = 0.3
       const data = await this.readAsset(trackId)
@@ -448,6 +541,9 @@ export class DjController {
       this.engineSeek(deckId, opts.startSec ?? deck.cuePoint)
       eng.decks[deckId].touch(false, false)
       this.storeIntentSeq[deckId] = eng.decks[deckId].intentSeq
+      if (opts.copyPerformanceFrom !== undefined) {
+        this.applyInstantDoubleSettings(opts.copyPerformanceFrom, deckId)
+      }
       this.applyGrooveTempo(deckId)
       this.applyAllGrooveLayers(deckId)
       if (!track.analysis) this.onAnalysisNeeded?.(trackId)
@@ -460,6 +556,53 @@ export class DjController {
       this.systemStore.toast(`Could not load “${track.title}”: ${deck.error}`, 'error', 5000)
       return false
     }
+  }
+
+  /**
+   * Copy performance settings from a playing source deck to an Instant Double target:
+   * pitch/tempo range, key lock/shift, beat grid/key analysis and sync state.
+   */
+  private applyInstantDoubleSettings(sourceId: DeckId, targetId: DeckId): void {
+    const source = this.deck(sourceId)
+    const target = this.deck(targetId)
+    if (!source.loaded || !target.loaded || source.trackId !== target.trackId) return
+    target.grid = source.grid ? clonePlain(source.grid) : target.grid
+    target.bpm = source.bpm
+    target.key = source.key ? clonePlain(source.key) : null
+    if (source.analysis) {
+      target.analysis = target.analysis
+        ? {
+            ...target.analysis,
+            grid: clonePlain(source.grid ?? target.analysis.grid),
+            key: clonePlain(source.key ?? target.analysis.key),
+          }
+        : clonePlain(source.analysis)
+    }
+    target.tempoRange = source.tempoRange
+    target.pitch = source.pitch
+    target.keyLock = source.keyLock
+    target.keyShift = source.keyShift
+    if (source.sync) {
+      const required = computeSyncPitch(target.bpm, this.effectiveBpmOf(sourceId))
+      if (Number.isFinite(required) && Math.abs(required) <= 50) {
+        if (Math.abs(required) > target.tempoRange) {
+          target.tempoRange = TEMPO_RANGES.find((r) => Math.abs(required) <= r) ?? 50
+        }
+        target.pitch = Math.round(required * 1000) / 1000
+        target.sync = true
+        target.syncLeader = sourceId
+      } else {
+        target.sync = false
+        target.syncLeader = null
+      }
+    } else {
+      target.sync = false
+      target.syncLeader = null
+    }
+    target.isSyncMaster = false
+    this.engine.decks[targetId]?.setTempo(target.pitch, 0, target.keyLock, target.keyShift)
+    this.applyGrooveTempo(targetId)
+    this.applyAllGrooveLayers(targetId)
   }
 
   /** Called by the library service when analysis of a track finishes or changes. */
@@ -485,8 +628,7 @@ export class DjController {
     this.engine.decks[id]?.pause()
     this.engine.decks[id]?.setLoop(false, 0, 0)
     this.engine.decks[id]?.unload()
-    this.grooveStore.decks[id].captureActive = false
-    this.engine.grooves[id]?.reset()
+    this.resetGrooveRuntime(id, false)
     const prev = this.deck(id)
     const fresh = defaultDeckState(id)
     fresh.keyLock = prev.keyLock
@@ -503,7 +645,7 @@ export class DjController {
   /* ================================================================ transport & cue */
 
   /** Exact logical playhead position in seconds (seek target while a seek is in flight, interpolated while playing). */
-  private exactPosition(id: DeckId): number {
+  exactPosition(id: DeckId): number {
     const d = this.deck(id)
     if (!d.loaded) return 0
     const pos = this.engine.decks[id].currentPositionSec()
@@ -843,12 +985,6 @@ export class DjController {
     d.quantize = !d.quantize
   }
 
-  private quantize(id: DeckId, pos: number, divisionBeats = 1): number {
-    const d = this.deck(id)
-    if (!d.quantize || !d.grid) return pos
-    return quantizeTime(pos, d.grid, divisionBeats)
-  }
-
   tapTempoTrack(id: DeckId): void {
     const now = performance.now()
     const taps = this.tapTimes[id]
@@ -1095,22 +1231,30 @@ export class DjController {
       this.lastAppliedFxBeatSec = fxBeatSec
       this.engine.beatFx?.set({ beatSec: fxBeatSec })
     }
-    // SC FX tempo (dub echo / space)
+    // SC FX tempo (dub echo / space): each channel unit keeps its own beatSec in sync.
     for (let i = 0; i < 4; i++) {
       const unit = this.engine.scFx[i]
       const ch = this.mixerStore.mixer.channels[i]
       if (unit && (ch.colorFxType === 'dubEcho' || ch.colorFxType === 'space')) {
-        if (Math.abs(beatSecMaster - this.lastAppliedScBeatSec) > 0.001) {
-          unit.set({ beatSec: beatSecMaster, effect: `sc:${ch.colorFxType}` })
-        }
+        unit.set({ beatSec: beatSecMaster, effect: `sc:${ch.colorFxType}` })
       }
     }
     this.lastAppliedScBeatSec = beatSecMaster
-    // Groove tempo + active Pad FX tempo
+    // Playing-track ids seed the real Discover recommendation engine.
+    this.libraryStore.setPlayingTrackIds(
+      decks.filter((d) => d.playing && d.trackId).map((d) => d.trackId as string),
+    )
+    // Groove tempo + transport state + drum-loop phase sync + active Pad FX tempo
     for (let i = 0; i < 4; i++) {
       const d = decks[i]
+      const deckId = i as DeckId
+      const playing = !!d.playing
+      if (this.grooveTransportState[i] !== playing) {
+        this.grooveTransportState[i] = playing
+        this.engine.grooves[i]?.setTransport(playing)
+      }
       if (!d.loaded) continue
-      const bpm = this.effectiveBpmOf(i as DeckId) || masterBpm
+      const bpm = this.effectiveBpmOf(deckId) || masterBpm
       const bs = 60 / bpm
       if (Math.abs(bs - this.lastGrooveBeatSec[i]) / bs > 0.002) {
         this.lastGrooveBeatSec[i] = bs
@@ -1121,6 +1265,15 @@ export class DjController {
           this.engine.padFx[i]?.set({ beatSec: bs * divisionToBeats(preset.beats) })
         }
       }
+      const gs = this.grooveStore.decks[deckId]
+      if (gs.activeDrumSlot >= 0) {
+        const loopId = gs.drumSlotLoopIds[gs.activeDrumSlot]
+        const loop = grooveLoopBank.get(loopId)
+        if (loop) {
+          const phase = this.drumSwapPhase(deckId, loop.beats)
+          if (phase !== null) this.engine.grooves[i]?.syncDrumPhase(phase)
+        }
+      }
     }
     // Audio clock diagnostics timestamp
     this.systemStore.clockNow = Date.now()
@@ -1128,25 +1281,22 @@ export class DjController {
 
   /* ================================================================ loops */
 
-  private setLoopEngine(id: DeckId, loop: Partial<LoopState> & { active: boolean }): void {
+  /** Context used by the pure loop planners: track-time lengths come from the beat grid, never pitch. */
+  private loopContext(id: DeckId): LoopContext {
     const d = this.deck(id)
-    if (loop.active) {
-      this.engine.decks[id].setLoop(true, loop.start ?? d.loop.start, loop.end ?? d.loop.end)
-    } else {
-      this.engine.decks[id].setLoop(false, d.loop.start, d.loop.end)
-    }
+    return { grid: d.grid, bpm: d.bpm, duration: d.duration, quantize: d.quantize }
   }
 
   private loopBeatsToLen(id: DeckId, beats: number): number {
-    return beatsToSeconds(beats, this.effectiveBpmOf(id) || 120)
+    return loopBeatsToSeconds(beats, this.loopContext(id))
   }
 
   exitLoop(id: DeckId): void {
     const d = this.deck(id)
-    d.loop.active = false
-    d.loop.mode = 'none'
-    d.loop.pendingIn = null
-    this.engine.decks[id].setLoop(false, d.loop.start, d.loop.end)
+    const next = planExitLoop(d.loop)
+    d.loop = next
+    // Disable the worklet loop without seeking: playback continues past the old loop-out point.
+    this.engine.decks[id].setLoop(false, next.start, next.end)
   }
 
   autoLoopToggle(id: DeckId, beats = 4): void {
@@ -1159,127 +1309,101 @@ export class DjController {
     this.startAutoLoop(id, beats)
   }
 
-  startAutoLoop(id: DeckId, beats: number): void {
+  /**
+   * Activate an automatic beat loop (4 beats for the IN long-press gesture and 4 BEAT button).
+   * `atPosition` is the playback position captured at the initial press; when omitted the current
+   * exact position is used. Quantize ON aligns the start to the beat grid, OFF keeps it exact.
+   * The loop length is always derived from the deck beat-grid BPM, and loop playback starts
+   * automatically even when the deck was paused.
+   */
+  startAutoLoop(id: DeckId, beats: number, atPosition?: number): void {
     const d = this.deck(id)
     if (!d.loaded) return
-    const pos = d.quantize ? this.quantize(id, this.deckPosition(id), 1) : this.deckPosition(id)
-    const bounds = autoLoopBounds(pos, beats, this.effectiveBpmOf(id) || 120, d.duration, undefined)
-    const finalStart = clamp(pos, 0, Math.max(0, d.duration - 0.05))
-    let end = finalStart + this.loopBeatsToLen(id, beats)
-    let start = finalStart
-    if (end > d.duration) {
-      end = d.duration
-      start = Math.max(0, end - this.loopBeatsToLen(id, beats))
-    }
-    void bounds
-    d.loop = {
-      ...d.loop,
-      active: true,
-      start,
-      end,
-      beats,
-      mode: 'auto',
-      pendingIn: null,
-    }
-    this.engine.decks[id].setLoop(true, start, end)
-    this.seekDeck(id, start)
+    const raw = atPosition ?? this.exactPosition(id)
+    const next = planAutoLoop(d.loop, raw, beats, this.loopContext(id))
+    d.loop = next
+    this.engine.decks[id].setLoop(true, next.start, next.end)
+    this.seekDeck(id, next.start)
+    if (!this.deck(id).playing) void this.playDeck(id)
   }
 
-  loopIn(id: DeckId): void {
+  loopIn(id: DeckId, atPosition?: number): void {
     const d = this.deck(id)
     if (!d.loaded) return
+    const raw = atPosition ?? this.exactPosition(id)
+    // Existing loop-editing behaviour: a short IN press during an active loop exits it and
+    // marks a new pending IN instead of creating another loop or interrupting playback.
     if (d.loop.active) this.exitLoop(id)
-    const pos = this.quantize(id, this.deckPosition(id), 1)
-    d.loop.pendingIn = pos
-    d.loop.mode = 'manual-in'
+    d.loop = planManualLoopIn(d.loop, raw, this.loopContext(id))
     this.systemStore.toast(`Deck ${DECK_LABELS[id]}: loop in set — press OUT to close the loop`, 'info', 1400)
   }
 
   loopOut(id: DeckId): void {
     const d = this.deck(id)
     if (!d.loaded) return
-    const pending = d.loop.pendingIn
-    if (pending === null) {
-      this.systemStore.toast('Set loop IN first', 'warning', 1400)
+    const result = planManualLoopOut(d.loop, this.exactPosition(id), this.loopContext(id))
+    if (!result.ok) {
+      this.systemStore.toast(
+        result.reason === 'no-in' ? 'Set loop IN first' : 'Loop is too short',
+        'warning',
+        1400,
+      )
       return
     }
-    let end = this.deckPosition(id)
-    if (d.quantize) end = this.quantize(id, end, 1)
-    const start = pending
-    if (end - start < 0.03) {
-      // Loop out before loop in: swap
-      if (start - end > 0.03) {
-        d.loop = { ...d.loop, active: true, start: end, end: start, beats: Math.max(0.125, (start - end) / this.beatDurCurrent(id)), mode: 'manual-out', pendingIn: null }
-        this.engine.decks[id].setLoop(true, end, start)
-        return
-      }
-      this.systemStore.toast('Loop is too short', 'warning', 1400)
-      return
-    }
-    const beats = (end - start) / this.beatDurCurrent(id)
-    d.loop = { ...d.loop, active: true, start, end, beats, mode: 'manual-out', pendingIn: null }
-    this.engine.decks[id].setLoop(true, start, end)
+    d.loop = result.loop
+    this.engine.decks[id].setLoop(true, result.loop.start, result.loop.end)
   }
 
   private beatDurCurrent(id: DeckId): number {
-    const bpm = this.effectiveBpmOf(id) || 120
-    return 60 / bpm
+    return loopBeatDuration(this.loopContext(id))
   }
 
   reloopExit(id: DeckId, shift = false): void {
     const d = this.deck(id)
     if (!d.loaded) return
     if (shift) {
-      // Reloop and stop
-      if (d.loop.end > d.loop.start + 0.02) {
-        d.loop.active = true
-        d.loop.mode = 'auto'
-        this.engine.decks[id].setLoop(true, d.loop.start, d.loop.end)
-        this.seekDeck(id, d.loop.start)
-        this.pauseDeck(id)
-      }
+      // Reloop and stop: restore the previously defined loop (preserving auto/manual identity) and pause at its start.
+      const restored = planReloop(d.loop)
+      if (!restored) return
+      d.loop = restored
+      this.engine.decks[id].setLoop(true, restored.start, restored.end)
+      this.seekDeck(id, restored.start)
+      this.pauseDeck(id)
       return
     }
     if (d.loop.active) {
+      // Exit loop playback without moving the playhead; the worklet continues past loop-out.
       this.exitLoop(id)
-    } else if (d.loop.end > d.loop.start + 0.02) {
-      d.loop.active = true
-      d.loop.mode = 'auto'
-      this.engine.decks[id].setLoop(true, d.loop.start, d.loop.end)
-      this.seekDeck(id, d.loop.start)
+      return
     }
+    const restored = planReloop(d.loop)
+    if (!restored) return
+    d.loop = restored
+    this.engine.decks[id].setLoop(true, restored.start, restored.end)
+    this.seekDeck(id, restored.start)
   }
 
   resizeLoop(id: DeckId, newBeats: number): void {
     const d = this.deck(id)
-    if (d.loop.end <= d.loop.start) return
-    const beats = clamp(newBeats, 1 / 32, 64)
-    const len = this.loopBeatsToLen(id, beats)
-    let start = d.loop.start
-    let end = start + len
-    if (end > d.duration) {
-      end = d.duration
-      start = Math.max(0, end - len)
-    }
+    const next = planResizeLoop(d.loop, newBeats, this.loopContext(id))
+    if (!next) return
     const wasActive = d.loop.active
-    d.loop = { ...d.loop, start, end, beats }
+    d.loop = next
     if (wasActive) {
       // keep the playhead inside the loop
       const pos = this.exactPosition(id)
-      this.engine.decks[id].setLoop(true, start, end)
-      if (pos < start || pos >= end) this.seekDeck(id, start)
+      this.engine.decks[id].setLoop(true, next.start, next.end)
+      if (pos < next.start || pos >= next.end) this.seekDeck(id, next.start)
     }
   }
 
   /** Change the active loop's OUT point by delta seconds (jog loop-out adjust). */
   adjustLoopEnd(id: DeckId, deltaSec: number): void {
     const d = this.deck(id)
-    if (d.loop.end <= d.loop.start) return
-    const minLen = 0.03
-    const end = clamp(d.loop.end + deltaSec, d.loop.start + minLen, d.duration)
-    if (Math.abs(end - d.loop.end) < 1e-4) return
-    d.loop = { ...d.loop, end, beats: Math.max(0.03125, (end - d.loop.start) / this.beatDurCurrent(id)) }
-    if (d.loop.active) this.engine.decks[id].setLoop(true, d.loop.start, end)
+    const next = planAdjustLoopEnd(d.loop, deltaSec, this.loopContext(id))
+    if (!next) return
+    d.loop = next
+    if (next.active) this.engine.decks[id].setLoop(true, next.start, next.end)
   }
 
   halveLoop(id: DeckId): void {
@@ -1357,7 +1481,7 @@ export class DjController {
       this.systemStore.toast('No saved loop in memory', 'warning', 1500)
       return
     }
-    d.loop = { ...d.loop, active: true, start: last.start, end: last.end, beats: last.beats, mode: 'auto', pendingIn: null }
+    d.loop = { ...d.loop, active: true, start: last.start, end: last.end, beats: last.beats, mode: 'manual-out', auto: false, pendingIn: null }
     this.engine.decks[id].setLoop(true, last.start, last.end)
     this.seekDeck(id, last.start)
   }
@@ -1366,7 +1490,7 @@ export class DjController {
     const d = this.deck(id)
     const saved = d.savedLoops[slot]
     if (saved) {
-      d.loop = { ...d.loop, active: true, start: saved.start, end: saved.end, beats: saved.beats, mode: 'auto' }
+      d.loop = { ...d.loop, active: true, start: saved.start, end: saved.end, beats: saved.beats, mode: 'manual-out', auto: false, pendingIn: null }
       this.engine.decks[id].setLoop(true, saved.start, saved.end)
       this.seekDeck(id, saved.start)
     } else if (d.loop.end > d.loop.start + 0.02) {
@@ -1540,31 +1664,19 @@ export class DjController {
 
   padRelease(id: DeckId, modeIndex: number, pad: number, _shift: boolean): void {
     const mode = HARDWARE_PAD_MODES[modeIndex]
-    const d = this.deck(id)
     const hold = this.padHolds[id]
-    switch (mode) {
-      case 'hotCue':
-        this.hotCueRelease(id, pad)
-        break
-      case 'sampler':
-        this.stopSampler(pad)
-        break
-      case 'keyboard':
-        if (hold.keyboardPad === pad) {
-          hold.keyboardPad = -1
-          this.pushDeckTempo(id)
-        }
-        break
-      case 'padFx':
-        if (this.fxStore.activePadFx[id] === pad) {
-          this.fxStore.activePadFx[id] = -1
-          this.engine.padFx[id]?.set({ active: false })
-        }
-        break
-      default:
-        break
+    // Momentary holds are released by pad identity even if the pad mode changed while
+    // the pad was held — a mode switch can never leave an effect stuck on.
+    this.hotCueRelease(id, pad)
+    if (hold.keyboardPad === pad) {
+      hold.keyboardPad = -1
+      this.pushDeckTempo(id)
     }
-    void d
+    if (this.fxStore.activePadFx[id] === pad) {
+      this.fxStore.activePadFx[id] = -1
+      this.engine.padFx[id]?.set({ active: false })
+    }
+    if (mode === 'sampler') this.stopSampler(pad)
   }
 
   /** Stems pad mode: pads 0-3 toggle layer mute, pads 4-7 solo that layer (SHIFT + 4-7 restores all). */
@@ -1819,11 +1931,14 @@ export class DjController {
     const unit = this.engine.scFx[channel]
     if (!unit) return
     const ch = this.mixerStore.mixer.channels[channel]
-    const enabled = this.systemStore.settings.colorFxGlobalEnabled && ch.colorFxEnabled
+    const globalEnabled = this.systemStore.settings.colorFxGlobalEnabled
+    const enabled = isScFxChannelArmed(globalEnabled, ch)
     const value = (ch.colorFx - 0.5) * 2
+    const active = isScFxChannelActive(globalEnabled, ch)
     unit.set({
       effect: `sc:${ch.colorFxType}`,
       enabled,
+      active, // explicit processing state (the worklet also derives sc: mode from the effect id)
       value,
       beatSec: 60 / Math.max(1, this.fxStore.beat.bpm || this.lastMasterBpm),
     })
@@ -1835,8 +1950,28 @@ export class DjController {
 
   /* ================================================================ Beat FX */
 
+  /** Select the effect (hardware BEAT FX SELECT). Keeps the current ON/OFF state. */
   setBeatFxEffect(effect: BeatFxId): void {
-    this.fxStore.beat.effect = effect
+    const fx = this.fxStore.beat
+    if (fx.effect === effect) return
+    fx.effect = effect
+    this.applyBeatFxToEngine()
+  }
+
+  /**
+   * On-screen effect button: selects and activates that effect in one click; clicking the
+   * already-active effect turns the Beat FX unit off. Switching while active changes the
+   * live effect without disabling the unit (the worklet clears the previous effect state).
+   */
+  toggleBeatFxEffect(effect: BeatFxId): void {
+    const fx = this.fxStore.beat
+    if (fx.effect === effect && fx.active) {
+      this.toggleBeatFx(false)
+      return
+    }
+    fx.effect = effect
+    fx.active = true
+    this.fxStore.releaseHold = false
     this.applyBeatFxToEngine()
   }
 
@@ -1899,7 +2034,11 @@ export class DjController {
   toggleBeatFx(force?: boolean): void {
     const fx = this.fxStore.beat
     const next = force ?? !fx.active
+    if (fx.active === next && !this.fxStore.releaseHold) return
     fx.active = next
+    // Release (tail-only) only exists while the effect is active; turning the effect
+    // on or off always leaves the release latch cleared.
+    this.fxStore.releaseHold = false
     this.applyBeatFxToEngine()
   }
 
@@ -1919,7 +2058,12 @@ export class DjController {
   }
 
   setBeatFxRoute(route: FxRoute): void {
-    this.fxStore.beat.route = route
+    const fx = this.fxStore.beat
+    if (fx.route === route) return
+    fx.route = route
+    // Never let a tail or roll history built from the previous channel bleed into the newly selected bus.
+    this.fxStore.releaseHold = false
+    this.engine.beatFx?.resetState()
     this.applyBeatFxToEngine()
   }
 
@@ -1929,18 +2073,33 @@ export class DjController {
     if (route) this.setBeatFxRoute(route)
   }
 
+  /**
+   * Beat FX Release FX (hardware SHIFT + ON/OFF, UI RELEASE): stop feeding the selected bus
+   * into the effect while its tail continues to ring out on the direct dry path. Only valid
+   * while the Beat FX unit is active; otherwise the state is forced off so the LED/audio agree.
+   */
   setBeatFxReleaseHold(active: boolean): void {
-    this.fxStore.releaseHold = active
+    const fx = this.fxStore.beat
+    const next = !!active && fx.active
+    if (this.fxStore.releaseHold === next) return
+    this.fxStore.releaseHold = next
     this.applyBeatFxToEngine()
+  }
+
+  toggleBeatFxRelease(): void {
+    this.setBeatFxReleaseHold(!this.fxStore.releaseHold)
   }
 
   applyBeatFxToEngine(): void {
     const fx = this.fxStore.beat
     const beatSec = (60 / Math.max(1, fx.bpm || this.lastMasterBpm || 120)) * divisionToBeats(fx.beats)
     this.lastAppliedFxBeatSec = beatSec
+    const releaseActive = fx.active && this.fxStore.releaseHold
     this.engine.beatFx?.set({
       effect: fx.effect,
       active: fx.active,
+      // Release FX: stop feeding the effect while the tail continues to ring on zero input.
+      feed: !releaseActive,
       beatSec,
       level: fx.levelDepth,
       wet: fx.wet,
@@ -1948,8 +2107,7 @@ export class DjController {
       time: fx.time,
       feedback: fx.feedback,
     })
-    const engaged = fx.active
-    this.engine.mixer?.setFxRouting(fx.route, engaged, this.fxStore.releaseHold)
+    this.engine.mixer?.setFxRouting(fx.route, fx.active, releaseActive)
   }
 
   /* ================================================================ Groove Circuit */
@@ -2031,17 +2189,272 @@ export class DjController {
     this.applyGrooveLayerToEngine(deckId, layerId)
   }
 
-  resetGrooveDeck(deckId: DeckId): void {
+  /** Persist captured-loop order + per-deck slot/capture assignments (explicit user actions only). */
+  private saveGrooveLoopsState(): void {
+    const state: GrooveLoopsStateRecord = {
+      order: this.grooveStore.capturedLoops.map((l) => l.id),
+      drumSlotLoopIds: this.grooveStore.decks.map((d) => [...d.drumSlotLoopIds]),
+      captureBars: this.grooveStore.decks.map((d) => d.captureBars),
+      captureTargetSlots: this.grooveStore.decks.map((d) => d.captureTargetSlot),
+    }
+    this.groovePersistChain = this.groovePersistChain
+      .then(() => saveGrooveLoopsState(state))
+      .catch((err) => console.warn('[dj] groove state save failed', err))
+  }
+
+  private syncAllGrooveDrumSlots(): void {
+    for (let i = 0; i < 4; i++) this.syncGrooveDrumSlots(i as DeckId)
+  }
+
+  /** Restore persisted captured loops + DRUM SWAP assignments from IndexedDB at boot. */
+  private async restoreGrooveLoops(): Promise<number> {
+    try {
+      const [records, saved] = await Promise.all([loadGrooveLoopRecords(), loadGrooveLoopsState()])
+      const valid = new Map<string, GrooveLoopRecord>()
+      for (const record of records) {
+        if (!record || typeof record.id !== 'string' || !record.meta || typeof record.meta.id !== 'string') continue
+        const leftRaw = record.left as unknown
+        const rightRaw = record.right as unknown
+        const toF32 = (raw: unknown): Float32Array | null => {
+          if (raw instanceof Float32Array) return raw
+          if (raw && typeof (raw as ArrayLike<number>).length === 'number') return new Float32Array(raw as ArrayLike<number>)
+          return null
+        }
+        const left = toF32(leftRaw)
+        const right = toF32(rightRaw)
+        if (!left || !right) continue
+        const len = Math.min(left.length, right.length)
+        if (len <= 0 || !(record.sampleRate > 0) || !(record.beats > 0) || !(record.captureBeatSec > 0)) continue
+        valid.set(record.id, {
+          id: record.id,
+          meta: {
+            ...record.meta,
+            id: record.id,
+            name: record.meta.name || `Captured loop ${record.id}`,
+            beats: record.beats,
+            durationSec: len / record.sampleRate,
+          },
+          left: len === left.length ? left : left.slice(0, len),
+          right: len === right.length ? right : right.slice(0, len),
+          sampleRate: record.sampleRate,
+          beats: record.beats,
+          captureBeatSec: record.captureBeatSec,
+          durationSec: len / record.sampleRate,
+        })
+      }
+      const savedOrder = Array.isArray(saved?.order)
+        ? saved!.order.filter((id) => valid.has(id))
+        : []
+      const seen = new Set(savedOrder)
+      const rest = [...valid.keys()]
+        .filter((id) => !seen.has(id))
+        .sort((a, b) => (valid.get(a)!.meta.createdAt || 0) - (valid.get(b)!.meta.createdAt || 0))
+      const keepIds = [...savedOrder, ...rest].slice(-MAX_GROOVE_LOOPS)
+      const keep = new Set(keepIds)
+      for (const record of records) {
+        if (record && typeof record.id === 'string' && !keep.has(record.id)) void deleteGrooveLoopRecord(record.id)
+      }
+      grooveLoopBank.clear()
+      this.grooveStore.capturedLoops = []
+      for (const id of keepIds) {
+        const record = valid.get(id)!
+        grooveLoopBank.add({
+          id,
+          left: record.left,
+          right: record.right,
+          sampleRate: record.sampleRate,
+          beats: record.beats,
+          captureBeatSec: record.captureBeatSec,
+          durationSec: record.durationSec,
+        })
+        this.grooveStore.capturedLoops.push(record.meta)
+      }
+      for (let d = 0; d < 4; d++) {
+        const gs = this.grooveStore.decks[d]
+        const slots = saved?.drumSlotLoopIds?.[d]
+        if (Array.isArray(slots)) {
+          gs.drumSlotLoopIds = [0, 1, 2, 3].map((s) => {
+            const id = slots[s]
+            return typeof id === 'string' && grooveLoopBank.has(id) ? id : null
+          }) as [string | null, string | null, string | null, string | null]
+        }
+        const bars = saved?.captureBars?.[d]
+        if (bars === 1 || bars === 2 || bars === 4 || bars === 8) gs.captureBars = bars
+        const target = saved?.captureTargetSlots?.[d]
+        if (target === null) gs.captureTargetSlot = null
+        else if (typeof target === 'number' && Number.isInteger(target) && target >= 0 && target <= 3) gs.captureTargetSlot = target
+      }
+      return this.grooveStore.capturedLoops.length
+    } catch (err) {
+      console.warn('[dj] groove loops restore failed', err)
+      return 0
+    }
+  }
+
+  /**
+   * Reset the deck's transient Groove runtime (swaps, capture preview, roll/release latches) and
+   * optionally clear its DRUM SWAP slot assignments. Captured loops stay reusable in the global bank.
+   */
+  private resetGrooveRuntime(deckId: DeckId, clearSlots: boolean): void {
     const gs = this.grooveStore.decks[deckId]
     gs.swapBankA = [false, false, false, false]
     gs.swapBankB = [false, false, false, false]
-    gs.drumGainKnob = 0.5
+    gs.activeDrumSlot = -1
     gs.drumRollBeats = 0
     gs.drumTransBeats = 0
     gs.drumRelease = 0
-    for (const l of GROOVE_LAYER_IDS) gs.layers[l] = defaultGrooveLayer(l)
-    this.engine.grooves[deckId]?.reset()
+    gs.drumReleaseLock = false
     gs.captureActive = false
+    gs.captureHasData = false
+    gs.captureStatus = 'idle'
+    gs.captureError = null
+    this.grooveReleaseHeld[deckId] = false
+    if (clearSlots) {
+      gs.drumSlotLoopIds = [null, null, null, null]
+      gs.captureTargetSlot = null
+    }
+    this.engine.grooves[deckId]?.reset()
+    const playing = !!this.deck(deckId).playing
+    this.grooveTransportState[deckId] = playing
+    this.engine.grooves[deckId]?.setTransport(playing)
+    if (!clearSlots) this.syncGrooveDrumSlots(deckId)
+    else this.saveGrooveLoopsState()
+    for (const l of GROOVE_LAYER_IDS) {
+      const layer = gs.layers[l]
+      layer.swapped = this.layerSwapped(gs, l)
+    }
+  }
+
+  /** Push the deck's assigned DRUM SWAP slot buffers back into the worklet (after load/reset/restart). */
+  private syncGrooveDrumSlots(deckId: DeckId): void {
+    const gs = this.grooveStore.decks[deckId]
+    const eng = this.engine.grooves[deckId]
+    if (!eng) return
+    for (let i = 0; i < 4; i++) {
+      const loop = grooveLoopBank.get(gs.drumSlotLoopIds[i])
+      if (loop) {
+        eng.loadDrumLoop(i, {
+          left: loop.left,
+          right: loop.right,
+          beats: loop.beats,
+          captureBeatSec: loop.captureBeatSec,
+        })
+      } else {
+        eng.clearDrumLoop(i)
+      }
+    }
+    if (gs.activeDrumSlot >= 0) {
+      const loopId = gs.drumSlotLoopIds[gs.activeDrumSlot]
+      const loop = grooveLoopBank.get(loopId)
+      if (loop) {
+        const phase = this.drumSwapPhase(deckId, loop.beats) ?? 0
+        eng.setDrumSwap(gs.activeDrumSlot, true, phase)
+      } else {
+        gs.activeDrumSlot = -1
+        eng.setDrumSwap(0, false, 0)
+      }
+    }
+  }
+
+  private drumSwapPhase(deckId: DeckId, loopBeats: number): number | null {
+    const d = this.deck(deckId)
+    if (!d.loaded || !d.grid || !(d.grid.bpm > 0)) return null
+    const beat = secondsToBeat(this.exactPosition(deckId), d.grid)
+    const loop = Math.max(1e-6, loopBeats)
+    return (((beat % loop) + loop) % loop) / loop
+  }
+
+  /** Time elapsed (in real seconds) since the last bar boundary — aligns captured loops to the bar grid. */
+  private grooveCaptureOffsetSec(deckId: DeckId): number {
+    const d = this.deck(deckId)
+    if (!d.loaded) return 0
+    const bpm = d.bpm > 0 ? this.effectiveBpmOf(deckId) : 0
+    if (!(bpm > 0)) return 0
+    const beat = d.grid && d.grid.bpm > 0
+      ? secondsToBeat(this.exactPosition(deckId), d.grid)
+      : this.exactPosition(deckId) / (60 / bpm)
+    const barBeats = Math.max(1, d.grid?.beatsPerBar || 4)
+    const phaseBeats = ((beat % barBeats) + barBeats) % barBeats
+    return phaseBeats * (60 / Math.max(1, bpm))
+  }
+
+  /** Assign a captured loop (or null) to one of the four DRUM SWAP slots of a deck. */
+  assignGrooveDrumSlot(deckId: DeckId, slot: number, loopId: string | null, announce = true): boolean {
+    if (slot < 0 || slot > 3) return false
+    if (loopId !== null && !grooveLoopBank.has(loopId)) return false
+    const gs = this.grooveStore.decks[deckId]
+    const wasActive = gs.activeDrumSlot === slot
+    const eng = this.engine.grooves[deckId]
+    gs.drumSlotLoopIds[slot] = loopId
+    if (loopId) {
+      const loop = grooveLoopBank.get(loopId)!
+      eng?.loadDrumLoop(slot, {
+        left: loop.left,
+        right: loop.right,
+        beats: loop.beats,
+        captureBeatSec: loop.captureBeatSec,
+      })
+      if (wasActive) {
+        const phase = this.drumSwapPhase(deckId, loop.beats) ?? 0
+        eng?.setDrumSwap(slot, true, phase)
+      }
+    } else {
+      eng?.clearDrumLoop(slot)
+      if (wasActive) {
+        gs.activeDrumSlot = -1
+        eng?.setDrumSwap(slot, false, 0)
+      }
+    }
+    this.saveGrooveLoopsState()
+    if (announce) {
+      const meta = this.grooveStore.capturedLoops.find((l) => l.id === loopId)
+      this.systemStore.toast(
+        loopId
+          ? `Deck ${DECK_LABELS[deckId]}: DRUM SWAP ${slot + 1} ← ${meta?.name ?? 'captured loop'}`
+          : `Deck ${DECK_LABELS[deckId]}: DRUM SWAP ${slot + 1} cleared`,
+        'info',
+        1500,
+      )
+    }
+    return true
+  }
+
+  setGrooveCaptureTargetSlot(deckId: DeckId, slot: number | null): void {
+    const gs = this.grooveStore.decks[deckId]
+    gs.captureTargetSlot = slot === null || slot < 0 || slot > 3 ? null : slot
+    this.saveGrooveLoopsState()
+  }
+
+  /** Remove all captured loops from the reusable bank and detach them from every DRUM SWAP slot. */
+  clearGrooveCapturedLoops(): void {
+    for (const did of [0, 1, 2, 3] as DeckId[]) {
+      const gs = this.grooveStore.decks[did]
+      const eng = this.engine.grooves[did]
+      gs.activeDrumSlot = -1
+      gs.drumSlotLoopIds = [null, null, null, null]
+      for (let i = 0; i < 4; i++) eng?.clearDrumLoop(i)
+      eng?.setDrumSwap(0, false, 0)
+    }
+    grooveLoopBank.clear()
+    this.grooveStore.capturedLoops = []
+    this.groovePersistChain = this.groovePersistChain
+      .then(() => clearGrooveLoopRecords())
+      .then(() => saveGrooveLoopsState({
+        order: [],
+        drumSlotLoopIds: [[null, null, null, null], [null, null, null, null], [null, null, null, null], [null, null, null, null]],
+        captureBars: this.grooveStore.decks.map((d) => d.captureBars),
+        captureTargetSlots: this.grooveStore.decks.map((d) => d.captureTargetSlot),
+      }))
+      .catch((err) => console.warn('[dj] groove clear persist failed', err))
+    this.systemStore.toast('Captured drum loops cleared', 'info', 1600)
+  }
+
+  resetGrooveDeck(deckId: DeckId): void {
+    const gs = this.grooveStore.decks[deckId]
+    gs.drumGainKnob = 0.5
+    gs.drumReleaseMode = 1
+    for (const l of GROOVE_LAYER_IDS) gs.layers[l] = defaultGrooveLayer(l)
+    this.resetGrooveRuntime(deckId, true)
     this.applyAllGrooveLayers(deckId)
     this.systemStore.toast(`Deck ${DECK_LABELS[deckId]}: Groove Circuit reset`, 'info', 1400)
   }
@@ -2052,9 +2465,41 @@ export class DjController {
     this.applyGrooveLayerToEngine(deckId, 'drums')
   }
 
-  /** Hardware DRUM SWAP 1..4 (G2..G5). */
+  /**
+   * Hardware DRUM SWAP 1..4 (G2..G5).
+   * When the slot has a captured loop assigned, engage/toggle real drum-loop replacement on the
+   * Groove Circuit drums path. Empty slots keep the legacy layer-swap bank behaviour.
+   */
   grooveDrumSwap(deckId: DeckId, index: number): void {
+    if (index < 0 || index > 3) return
     const gs = this.grooveStore.decks[deckId]
+    const loopId = gs.drumSlotLoopIds[index]
+    if (loopId) {
+      const eng = this.engine.grooves[deckId]
+      if (gs.activeDrumSlot === index) {
+        gs.activeDrumSlot = -1
+        eng?.setDrumSwap(index, false, 0)
+        this.systemStore.toast(`Deck ${DECK_LABELS[deckId]}: DRUM SWAP ${index + 1} off — original percussion`, 'info', 1300)
+      } else {
+        const loop = grooveLoopBank.get(loopId)
+        if (!loop) {
+          gs.drumSlotLoopIds[index] = null
+          this.systemStore.toast(`Deck ${DECK_LABELS[deckId]}: DRUM SWAP ${index + 1} loop is no longer available`, 'warning', 1800)
+          return
+        }
+        gs.activeDrumSlot = index
+        const phase = this.drumSwapPhase(deckId, loop.beats) ?? 0
+        eng?.setDrumSwap(index, true, phase)
+        const meta = this.grooveStore.capturedLoops.find((l) => l.id === loopId)
+        this.systemStore.toast(
+          `Deck ${DECK_LABELS[deckId]}: DRUM SWAP ${index + 1} → ${meta?.name ?? 'captured drum loop'}`,
+          'success',
+          1500,
+        )
+      }
+      return
+    }
+    // Legacy layer-swap fallback when no captured loop is assigned (keeps hardware bank semantics).
     const bank = gs.swapBank === 'A' ? gs.swapBankA : gs.swapBankB
     const next = !bank[index]
     if (!gs.swapMulti) {
@@ -2062,7 +2507,22 @@ export class DjController {
     }
     bank[index] = next
     this.applyAllGrooveLayers(deckId)
-    // Also clear layer-level "enabled" overrides? No: hardware swaps are independent.
+  }
+
+  /** UI DRUM SWAP button: requires an assigned captured loop (never fakes replacement with a filter). */
+  toggleGrooveDrumSwap(deckId: DeckId, index: number): boolean {
+    const gs = this.grooveStore.decks[deckId]
+    if (index < 0 || index > 3) return false
+    if (!gs.drumSlotLoopIds[index]) {
+      this.systemStore.toast(
+        `Deck ${DECK_LABELS[deckId]}: assign a captured drum loop to DRUM SWAP ${index + 1} first (press CAPTURE on a playing deck)`,
+        'info',
+        2400,
+      )
+      return false
+    }
+    this.grooveDrumSwap(deckId, index)
+    return true
   }
 
   /** SHIFT + DRUM SWAP 1..4: Bank A / Bank B / Single / Multi. */
@@ -2095,13 +2555,58 @@ export class DjController {
 
   grooveDrumRelease(deckId: DeckId, mode: number, pressed: boolean): void {
     const gs = this.grooveStore.decks[deckId]
-    gs.drumRelease = pressed ? mode : 0
-    this.engine.grooves[deckId]?.hwRelease(pressed, mode)
+    this.grooveReleaseHeld[deckId] = pressed
+    if (pressed) {
+      const m = mode === 2 ? 2 : 1
+      gs.drumReleaseMode = m
+      gs.drumRelease = m
+      this.engine.grooves[deckId]?.hwRelease(true, m)
+    } else if (!gs.drumReleaseLock) {
+      gs.drumRelease = 0
+      this.engine.grooves[deckId]?.hwRelease(false, gs.drumReleaseMode)
+    }
+  }
+
+  /** LOCK: latch the DRUM RELEASE effect on (or release it and stop the effect). */
+  setGrooveReleaseLock(deckId: DeckId, locked?: boolean): void {
+    const gs = this.grooveStore.decks[deckId]
+    const next = locked ?? !gs.drumReleaseLock
+    if (gs.drumReleaseLock === next) return
+    gs.drumReleaseLock = next
+    if (next) {
+      if (gs.drumRelease === 0) {
+        gs.drumRelease = gs.drumReleaseMode
+        this.engine.grooves[deckId]?.hwRelease(true, gs.drumReleaseMode)
+      }
+    } else if (!this.grooveReleaseHeld[deckId]) {
+      gs.drumRelease = 0
+      this.engine.grooves[deckId]?.hwRelease(false, gs.drumReleaseMode)
+    }
+  }
+
+  setGrooveReleaseMode(deckId: DeckId, mode: 1 | 2): void {
+    const gs = this.grooveStore.decks[deckId]
+    gs.drumReleaseMode = mode
+    if (gs.drumRelease !== 0) {
+      gs.drumRelease = mode
+      this.engine.grooves[deckId]?.hwRelease(true, mode)
+    }
   }
 
   grooveCapture(deckId: DeckId): void {
+    const d = this.deck(deckId)
     const gs = this.grooveStore.decks[deckId]
-    this.engine.grooves[deckId]?.capture(gs.captureBars)
+    if (!d.loaded) {
+      gs.captureStatus = 'error'
+      gs.captureError = 'Load a track on this deck before capturing drums'
+      this.systemStore.toast(gs.captureError, 'warning', 2200)
+      return
+    }
+    if (!gs.captureActive) {
+      gs.captureStatus = 'capturing'
+      gs.captureError = null
+    }
+    this.engine.grooves[deckId]?.capture(gs.captureBars, this.grooveCaptureOffsetSec(deckId))
   }
 
   grooveCaptureLength(deckId: DeckId): void {
@@ -2110,6 +2615,7 @@ export class DjController {
     const idx = order.indexOf(gs.captureBars)
     gs.captureBars = order[(idx + 1) % order.length]
     this.engine.grooves[deckId]?.captureBars(gs.captureBars)
+    this.saveGrooveLoopsState()
     this.systemStore.toast(`Deck ${DECK_LABELS[deckId]}: capture length ${gs.captureBars} bar${gs.captureBars > 1 ? 's' : ''}`, 'info', 1300)
   }
 
@@ -2161,13 +2667,20 @@ export class DjController {
 
   /* ================================================================ preview */
 
+  /**
+   * PREVIEW button: toggle the dedicated headphone/cue-bus preview of the selected track.
+   * Pressing again while the same track is previewing (playing or paused) stops it.
+   */
   async togglePreview(trackId?: string): Promise<void> {
     const lib = this.libraryStore
     const id = trackId ?? lib.selectedTrackId
-    if (!id) return
+    if (!id) {
+      this.systemStore.toast('Select a track in the library to preview', 'info', 1400)
+      return
+    }
     const preview = this.engine.preview
     if (!preview) return
-    if (preview.playing && lib.previewTrackId === id) {
+    if (lib.previewTrackId === id && preview.active) {
       preview.stop()
       lib.previewTrackId = null
       return
@@ -2178,16 +2691,34 @@ export class DjController {
     }
     try {
       const data = await this.readAsset(id)
-      preview.onchange = (playing) => {
-        if (!playing) lib.previewTrackId = null
+      const previewId = id
+      preview.onchange = (active) => {
+        if (!active && lib.previewTrackId === previewId) lib.previewTrackId = null
       }
-      lib.previewTrackId = id
       const ok = await preview.play(data, 0)
-      if (!ok) lib.previewTrackId = null
+      if (ok) {
+        lib.previewTrackId = id
+      } else {
+        lib.previewTrackId = null
+        this.systemStore.toast('Preview failed to decode this track', 'error', 2400)
+      }
     } catch (err) {
       lib.previewTrackId = null
       this.systemStore.toast(`Preview failed: ${String(err)}`, 'error', 3000)
     }
+  }
+
+  /** Pause/resume the active preview (starts the selected track when no preview is loaded). */
+  async togglePreviewPause(): Promise<void> {
+    const preview = this.engine.preview
+    const lib = this.libraryStore
+    if (!preview) return
+    if (!preview.active || !lib.previewTrackId) {
+      await this.togglePreview()
+      return
+    }
+    if (preview.playing) preview.pause()
+    else preview.resume()
   }
 
   stopPreview(): void {
@@ -2292,6 +2823,7 @@ export class DjController {
       // Re-apply every engine-side setting
       this.applyAllMixerToEngine()
       this.applyAllGrooveToEngine()
+      this.syncAllGrooveDrumSlots()
       this.applyBeatFxToEngine()
       this.applyAllScFxToEngine()
       this.applyScratchConfig()
@@ -2343,6 +2875,7 @@ export class DjController {
     } finally {
       this.reloading = false
     }
+    this.libraryStore.previewTrackId = null
     await this.onEngineRestarted?.()
   }
 
@@ -2370,7 +2903,224 @@ export class DjController {
     this.engine.attachMicStream(null)
   }
 
-  /* ================================================================ library helpers (selection / load shortcuts) */
+  /* ================================================================ library helpers (browse / discover / load / preview) */
+
+  /**
+   * Smart Rotary Selector rotation: continuous list movement with speed acceleration.
+   * SHIFT rotation keeps the existing waveform zoom behaviour.
+   */
+  browseRotate(delta: number, shift = false): void {
+    if (!delta) return
+    if (shift) {
+      const s = this.systemStore.settings
+      s.waveformZoom = clamp(s.waveformZoom + delta * 0.05, 0.5, 4)
+      return
+    }
+    const s = this.systemStore.settings
+    const sens = s.encoderSensitivity || 1
+    const mag = Math.abs(delta)
+    let step = Math.round(delta * sens)
+    if (s.browseAcceleration && mag >= 4) {
+      step = Math.sign(delta) * Math.max(2, Math.round((mag * sens) / 3))
+    }
+    step = clamp(step || Math.sign(delta), -12, 12)
+    this.libraryStore.browseMove(step)
+  }
+
+  /** Directional up/down movement in the current browser list. */
+  browseMove(delta: number): void {
+    if (!delta) return
+    this.libraryStore.browseMove(delta)
+  }
+
+  /** Context-sensitive selector press: open the highlighted playlist/folder or load the selected track. */
+  browsePress(): void {
+    const lib = this.libraryStore
+    if (lib.panel === 'playlists' && !lib.playlistTracksOpen) {
+      const id = lib.selectedPlaylistId ?? lib.playlists[0]?.id ?? null
+      if (id && lib.openPlaylist(id)) return
+      this.systemStore.toast('No playlists yet — create one in the library', 'info', 1500)
+      return
+    }
+    if (lib.panel === 'folders' && !lib.folderTracksOpen) {
+      const id = lib.selectedFolderId ?? lib.folderEntries[0]?.id ?? null
+      if (id && lib.openFolder(id)) return
+      this.systemStore.toast('No folder categories available', 'info', 1400)
+      return
+    }
+    if (!lib.selectedTrack) {
+      this.systemStore.toast(lib.discoverOpen ? 'No Discover recommendations available' : 'No track selected in the library', 'info', 1500)
+      return
+    }
+    void this.browseLoad(this.deckStore.focusedDeck)
+  }
+
+  /** Directional right: enter the selected playlist/folder or confirm the selected track. */
+  browseEnter(): void {
+    this.browsePress()
+  }
+
+  /** BACK / directional left: previous browser panel/list state, never closes the app. */
+  browseBack(): boolean {
+    const handled = this.libraryStore.backBrowse()
+    if (!handled) this.systemStore.toast('At the top of the browser', 'info', 1100)
+    return handled
+  }
+
+  toggleDiscover(): boolean {
+    this.refreshDiscoverSeeds()
+    const open = this.libraryStore.toggleDiscover()
+    if (open) {
+      const seeds = this.libraryStore.discoverSeedTracks
+      if (seeds.length === 0) {
+        this.systemStore.toast('Discover: load/play or select a library track first', 'info', 1800)
+      } else {
+        const basedOn = this.libraryStore.discoverBasedOnPlaying ? 'currently playing' : 'the selected track'
+        this.systemStore.toast(`Discover: ${this.libraryStore.discoverRecommendations.length} recommendations based on ${basedOn}`, 'success', 1800)
+      }
+    }
+    return open
+  }
+
+  cycleBrowseView(dir: 1 | -1 = 1): string {
+    const view = this.libraryStore.cycleBrowseView(dir)
+    const labels: Record<string, string> = {
+      library: 'Library & track list',
+      playlists: 'Playlist browser',
+      folders: 'Folder navigation',
+      expanded: 'Expanded track list',
+    }
+    this.systemStore.toast(`Browser view: ${labels[view] ?? view}`, 'info', 1300)
+    return view
+  }
+
+  private refreshDiscoverSeeds(): void {
+    this.libraryStore.setPlayingTrackIds(
+      this.deckStore.decks.filter((d) => d.playing && d.trackId).map((d) => d.trackId as string),
+    )
+  }
+
+  /* ------------------------------------------------------------ safe LOAD 1-4 + double-press instant double */
+
+  private armBrowseLoad(deckId: DeckId): void {
+    this.libraryStore.setLoadArmed(deckId, true)
+    if (this.browseLoadArmTimers[deckId]) clearTimeout(this.browseLoadArmTimers[deckId]!)
+    this.browseLoadArmTimers[deckId] = setTimeout(() => {
+      this.libraryStore.setLoadArmed(deckId, false)
+      this.browseLoadArmTimers[deckId] = null
+    }, 1800)
+  }
+
+  private clearBrowseLoadArmed(deckId: DeckId): void {
+    this.libraryStore.setLoadArmed(deckId, false)
+    if (this.browseLoadArmTimers[deckId]) {
+      clearTimeout(this.browseLoadArmTimers[deckId]!)
+      this.browseLoadArmTimers[deckId] = null
+    }
+  }
+
+  /**
+   * LOAD 1..4 for the top Browse section:
+   *  - single press loads the selected track into the target deck (parks at cue);
+   *  - replacing a deck that is playing another track requires a second press within 1.8 s;
+   *  - double press (two rapid presses ≤ 500 ms) performs an Instant Double when the selected
+   *    track is playing on another deck (same playhead position + play), or a load-and-play when
+   *    the target is empty/paused.
+   */
+  async browseLoad(deckId: DeckId, opts: { play?: boolean } = {}): Promise<boolean> {
+    const lib = this.libraryStore
+    const track = lib.selectedTrack
+    if (!track) {
+      this.systemStore.toast('No track selected in the library', 'info', 1500)
+      return false
+    }
+    const d = this.deck(deckId)
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
+    const lastPress = this.browseLoadLastPressAt[deckId]
+    const rapid = now - lastPress <= 500
+    this.browseLoadLastPressAt[deckId] = now
+    const sourceDeck = this.deckStore.decks.find(
+      (x) => x.id !== deckId && x.loaded && x.playing && x.trackId === track.id,
+    )
+    const targetPlayingOther = d.playing && d.trackId !== track.id
+    if (d.loaded && d.trackId === track.id && d.playing) {
+      if (rapid) this.systemStore.toast(`“${track.title}” is already playing on Deck ${DECK_LABELS[deckId]}`, 'info', 1300)
+      return true
+    }
+    if (targetPlayingOther) {
+      if (!lib.loadArmedDecks[deckId]) {
+        this.armBrowseLoad(deckId)
+        this.systemStore.toast(
+          `Deck ${DECK_LABELS[deckId]} is playing — press LOAD ${DECK_LABELS[deckId]} again to replace it`,
+          'warning',
+          1900,
+        )
+        return false
+      }
+      this.clearBrowseLoadArmed(deckId)
+    }
+    // Second rapid press while the first load is still decoding: wait for it, then Instant Double / play.
+    if (rapid && this.browseLoadPromise[deckId]) {
+      await this.browseLoadPromise[deckId]
+      const current = this.deck(deckId)
+      if (sourceDeck && sourceDeck.playing && sourceDeck.loaded && sourceDeck.trackId === track.id) {
+        return this.instantDoubleToDeck(deckId, sourceDeck.id, track.id)
+      }
+      if (!current.playing && current.loaded && current.trackId === track.id) {
+        await this.playDeck(deckId)
+        return true
+      }
+    }
+    const latest = this.deck(deckId)
+    if (latest.loading && !rapid) {
+      this.systemStore.toast(`Deck ${DECK_LABELS[deckId]} is still loading — press LOAD again to confirm`, 'info', 1300)
+      return false
+    }
+    const current = this.deck(deckId)
+    if (rapid && current.loaded && current.trackId === track.id && !current.playing) {
+      if (sourceDeck) return this.instantDoubleToDeck(deckId, sourceDeck.id, track.id)
+      await this.playDeck(deckId)
+      return true
+    }
+    const instant = rapid && !!sourceDeck
+    const startSec = instant && sourceDeck ? this.exactPosition(sourceDeck.id) : undefined
+    const play = instant || !!opts.play
+    const promise = this.loadTrackToDeck(track.id, deckId, {
+      play,
+      startSec,
+      copyPerformanceFrom: instant && sourceDeck ? sourceDeck.id : undefined,
+    })
+    this.browseLoadPromise[deckId] = promise
+    try {
+      return await promise
+    } finally {
+      if (this.browseLoadPromise[deckId] === promise) this.browseLoadPromise[deckId] = null
+    }
+  }
+
+  private async instantDoubleToDeck(deckId: DeckId, sourceId: DeckId, trackId: string): Promise<boolean> {
+    const source = this.deck(sourceId)
+    const target = this.deck(deckId)
+    if (!source.loaded || source.trackId !== trackId) return false
+    if (!target.loaded || target.trackId !== trackId) {
+      const ok = await this.loadTrackToDeck(trackId, deckId, {
+        play: false,
+        startSec: this.exactPosition(sourceId),
+        copyPerformanceFrom: sourceId,
+      })
+      if (!ok) return false
+    } else {
+      this.applyInstantDoubleSettings(sourceId, deckId)
+      this.seekDeck(deckId, this.exactPosition(sourceId))
+    }
+    if (!this.deck(deckId).playing) await this.playDeck(deckId)
+    this.systemStore.toast(
+      `Deck ${DECK_LABELS[deckId]}: Instant Double from Deck ${DECK_LABELS[sourceId]} @ ${this.exactPosition(deckId).toFixed(2)} s`,
+      'success',
+      1600,
+    )
+    return true
+  }
 
   loadSelectedToDeck(deckId: DeckId, play = false): void {
     const track = this.libraryStore.selectedTrack
@@ -2394,6 +3144,7 @@ export class DjController {
     this.deckStore.focusedDeck = id
     this.grooveStore.targetDeck = id
   }
+
 }
 
 type TrackStateAnalysis = DeckState['analysis']

@@ -45,7 +45,11 @@ export function installKeyboardShortcuts(dj: DjController): () => void {
       return
     }
     if (e.code === 'KeyL') {
-      if (!e.repeat) dj.autoLoopToggle(deck, 4)
+      if (e.shiftKey) {
+        if (!e.repeat) dj.setGrooveReleaseLock(deck)
+      } else if (!e.repeat) {
+        dj.autoLoopToggle(deck, 4)
+      }
       return
     }
     if (e.code === 'KeyK') {

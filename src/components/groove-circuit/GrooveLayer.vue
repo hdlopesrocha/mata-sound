@@ -4,6 +4,7 @@ import type { BeatDivision, DeckId, GrooveLayerEffect, GrooveLayerId } from '@/t
 import { getAudioEngine } from '@/audio/engine/audio-engine'
 import { getDj } from '@/app/dj'
 import { GROOVE_LAYER_IDS } from '@/types'
+import { isGrooveLayerAudible, isGrooveLayerEffectActive } from '@/audio/fx/fx-state'
 import Knob from '@/components/common/Knob.vue'
 import Icon from '@/components/common/Icon.vue'
 
@@ -34,6 +35,8 @@ const DIVS: BeatDivision[] = ['1/8', '1/4', '1/2', '1', '2', '4']
 const loadNorm = computed(() => layer.value.level / 1.5)
 const setLoad = (v: number) => dj.setGrooveLayer(props.deckId, props.layerId, { level: v * 1.5 })
 const fxNone = computed(() => layer.value.effect === 'none')
+const audible = computed(() => isGrooveLayerAudible(layer.value, layer.value.swapped))
+const fxActive = computed(() => isGrooveLayerEffectActive(layer.value, layer.value.swapped))
 
 const paramTip = computed(() => {
   switch (layer.value.effect) {
@@ -84,7 +87,7 @@ const draw = () => {
   const gap = 2
   const segH = (h - gap * (segs - 1)) / segs
   const lit = Math.round(levelSmooth * segs)
-  const active = layer.value.enabled && !layer.value.swapped
+  const active = isGrooveLayerAudible(layer.value, layer.value.swapped)
   for (let i = 0; i < segs; i++) {
     const y = h - (i + 1) * segH - i * gap
     const on = i < lit
@@ -102,21 +105,22 @@ onBeforeUnmount(() => { disposed = true; cancelAnimationFrame(raf) })
 </script>
 
 <template>
-  <div class="layer" :class="{ muted: !layer.enabled || layer.swapped, fxOn: layer.effect !== 'none' }" :style="{ '--layer-color': meta.color }">
+  <div class="layer" :class="{ muted: !layer.enabled || layer.swapped, fxOn: fxActive }" :style="{ '--layer-color': meta.color }" :data-layer="layerId" :data-layer-audible="audible ? 'true' : 'false'" :data-layer-fx="fxActive ? 'true' : 'false'">
     <div class="layer-head">
       <span class="layer-dot" />
       <span class="layer-name">{{ meta.label }}</span>
       <span v-if="layer.swapped" class="layer-tag swap" data-tip="Muted by a hardware DRUM SWAP button">SWAPPED</span>
       <span v-else-if="!layer.enabled" class="layer-tag" data-tip="Layer disabled">MUTED</span>
-      <span v-if="layer.effect !== 'none'" class="layer-tag fx">{{ layer.effect }}</span>
+      <span v-if="layer.effect !== 'none'" class="layer-tag fx" :class="{ on: fxActive, blink: fxActive }" data-tip="Layer effect active — blinks while processing audio">{{ layer.effect }}</span>
       <span class="grow" />
       <button
         class="pill"
-        :class="{ on: layer.enabled }"
-        data-tip="Enable / disable this layer (bypass)"
+        :class="{ on: audible, blink: audible }"
+        :aria-pressed="layer.enabled"
+        data-tip="Enable / disable this layer (bypass). Blinking = audible/active."
         @click="dj.setGrooveLayer(deckId, layerId, { enabled: !layer.enabled })"
       >
-        {{ layer.enabled ? 'ON' : 'OFF' }}
+        {{ layer.swapped ? 'SWAP' : audible ? 'ON' : 'OFF' }}
       </button>
       <button class="reset" data-tip="Reset this layer" @click="dj.resetGrooveLayer(deckId, layerId)">
         <Icon name="sync" :size="11" />
@@ -191,9 +195,10 @@ onBeforeUnmount(() => { disposed = true; cancelAnimationFrame(raf) })
 .layer-name { font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-0); }
 .layer-tag { font-size: 8.5px; font-weight: 800; padding: 1px 5px; border-radius: 4px; letter-spacing: 0.06em; background: rgba(255, 255, 255, 0.07); color: var(--text-2); text-transform: uppercase; }
 .layer-tag.swap { background: rgba(255, 176, 32, 0.18); color: var(--amber); }
-.layer-tag.fx { background: color-mix(in srgb, var(--layer-color) 20%, transparent); color: var(--layer-color); }
+.layer-tag.fx { background: color-mix(in srgb, var(--layer-color) 16%, transparent); color: var(--layer-color); }
+.layer-tag.fx.on { background: color-mix(in srgb, var(--layer-color) 32%, transparent); border: 1px solid color-mix(in srgb, var(--layer-color) 55%, transparent); }
+.pill.on { color: var(--layer-color); border-color: color-mix(in srgb, var(--layer-color) 60%, transparent); background: color-mix(in srgb, var(--layer-color) 18%, transparent); }
 .pill { height: 19px; padding: 0 7px; border-radius: 5px; font-size: 9px; font-weight: 800; border: 1px solid var(--line); color: var(--text-2); background: rgba(255, 255, 255, 0.03); letter-spacing: 0.05em; }
-.pill.on { color: var(--layer-color); border-color: color-mix(in srgb, var(--layer-color) 55%, transparent); background: color-mix(in srgb, var(--layer-color) 14%, transparent); }
 .reset { width: 20px; height: 20px; border-radius: 5px; border: 1px solid var(--line); color: var(--text-2); display: inline-flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.03); }
 .reset:hover { color: var(--text-0); border-color: var(--line-strong); }
 .layer-body { display: flex; align-items: center; gap: 9px; min-width: 0; }

@@ -218,6 +218,13 @@ input[type='checkbox'] { accent-color: var(--accent); }
 @keyframes spin { to { transform: rotate(360deg); } }
 .spin { animation: spin 1s linear infinite; }
 @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+/* Global LED convention: ON = blinking, OFF = steady off. One shared animation
+   keeps every active function/Reverb/FX/loop indicator synchronized and avoids per-button timers. */
+@keyframes led-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.28; }
+}
+.blink { animation: led-blink 0.65s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }

@@ -4,9 +4,14 @@ import type { BeatDivision, BeatFxId, FxRoute } from '@/types'
 import { getDj } from '@/app/dj'
 import Knob from '@/components/common/Knob.vue'
 import { FX_INFO, BEAT_FX_ORDER as EFFECT_ORDER, HARDWARE_FX_EFFECTS as HARDWARE_ONLY } from './fx-info'
+import { isBeatFxActive, isBeatFxEffectActive, isBeatFxReleaseActive, isBeatFxRouteActive } from '@/audio/fx/fx-state'
 
 const dj = getDj()
 const fx = computed(() => dj.fxStore.beat)
+const fxActive = computed(() => isBeatFxActive(fx.value))
+const releaseActive = computed(() => isBeatFxReleaseActive(fx.value, dj.fxStore.releaseHold))
+const effectActive = (id: BeatFxId) => isBeatFxEffectActive(fx.value, id)
+const routeActive = (id: FxRoute) => isBeatFxRouteActive(fx.value, id)
 
 const DIVS: BeatDivision[] = ['1/16', '1/8', '1/4', '1/2', '3/4', '1', '2', '4', '8', '16', '32']
 const ROUTES: Array<{ id: FxRoute; label: string; tip: string }> = [
@@ -36,15 +41,31 @@ const setParam = (key: 'wet' | 'depth' | 'time' | 'feedback', v: number) => dj.s
       <span class="panel-title">Beat FX</span>
       <button
         class="onoff"
-        :class="{ on: fx.active }"
-        data-tip="BEAT FX ON/OFF (hardware: BEAT FX ON/OFF) — SHIFT on hardware = hold for effect release (tail only)"
+        :class="{ on: fxActive, blink: fxActive }"
+        :aria-pressed="fxActive"
+        data-fx-toggle
+        :data-fx-active="fxActive ? 'true' : 'false'"
+        data-tip="BEAT FX ON/OFF (hardware: BEAT FX ON/OFF). Blinking = ON, off = disabled. SHIFT + ON/OFF on hardware = Release FX (tail only)"
         @click="dj.toggleBeatFx()"
       >
-        <span class="dot" :class="fx.active ? 'err' : ''" />
-        {{ fx.active ? 'ON' : 'OFF' }}
+        <span class="dot" :class="fxActive ? 'err' : ''" />
+        {{ fxActive ? 'ON' : 'OFF' }}
+      </button>
+      <button
+        class="release"
+        :class="{ on: releaseActive, blink: releaseActive }"
+        :disabled="!fxActive"
+        :aria-pressed="releaseActive"
+        data-fx-release
+        :data-release-active="releaseActive ? 'true' : 'false'"
+        data-tip="RELEASE FX — stop feeding the effect while its tail rings out (hardware: hold SHIFT + BEAT FX ON/OFF). Click to toggle."
+        @click="dj.toggleBeatFxRelease()"
+      >
+        <span class="dot" :class="releaseActive ? 'err' : ''" />
+        RELEASE
       </button>
       <div class="beat-lights" data-tip="Master beat clock indicator (tempo-synced to the sync leader, or tap tempo with SHIFT + BEAT ▶ on hardware)">
-        <span v-for="(on, i) in beatDots" :key="i" class="bl" :class="{ on: on && fx.active }" />
+        <span v-for="(on, i) in beatDots" :key="i" class="bl" :class="{ on: on && fxActive }" />
         <span class="bpm mono">{{ fx.bpm.toFixed(1) }} BPM</span>
       </div>
       <span class="grow" />
@@ -61,9 +82,12 @@ const setParam = (key: 'wet' | 'depth' | 'time' | 'feedback', v: number) => dj.s
             v-for="id in EFFECT_ORDER"
             :key="id"
             class="fx-cell"
-            :class="{ on: fx.effect === id, hw: HARDWARE_ONLY.includes(id) }"
-            :data-tip="`${FX_INFO[id].label} — ${FX_INFO[id].desc}${HARDWARE_ONLY.includes(id) ? ' · selectable from the hardware BEAT FX SELECT knob' : ' · software-only effect (not on the hardware selector)'}`"
-            @click="dj.setBeatFxEffect(id)"
+            :class="{ selected: fx.effect === id, on: effectActive(id), blink: effectActive(id), hw: HARDWARE_ONLY.includes(id) }"
+            :data-effect="id"
+            :data-active="effectActive(id) ? 'true' : 'false'"
+            :aria-pressed="effectActive(id)"
+            :data-tip="`${FX_INFO[id].label} — ${FX_INFO[id].desc}. Click to select and activate; click the active effect again to turn Beat FX off.${HARDWARE_ONLY.includes(id) ? ' · selectable from the hardware BEAT FX SELECT knob' : ' · software-only effect (not on the hardware selector)'}`"
+            @click="dj.toggleBeatFxEffect(id)"
           >
             {{ FX_INFO[id].short }}
           </button>
@@ -93,8 +117,10 @@ const setParam = (key: 'wet' | 'depth' | 'time' | 'feedback', v: number) => dj.s
               v-for="r in ROUTES"
               :key="r.id"
               class="route-btn"
-              :class="{ on: fx.route === r.id }"
-              :data-tip="r.tip"
+              :class="{ selected: fx.route === r.id, on: routeActive(r.id), blink: routeActive(r.id) }"
+              :data-route="r.id"
+              :data-active="routeActive(r.id) ? 'true' : 'false'"
+              :data-tip="`${r.tip}. Blinks while Beat FX is actively processing this destination.`"
               @click="dj.setBeatFxRoute(r.id)"
             >
               {{ r.label }}
@@ -131,8 +157,10 @@ const setParam = (key: 'wet' | 'depth' | 'time' | 'feedback', v: number) => dj.s
 
 <style scoped>
 .beatfx { display: flex; flex-direction: column; overflow: hidden; }
-.onoff { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); font-size: 10px; font-weight: 800; letter-spacing: 0.08em; color: var(--text-2); }
+.onoff, .release { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); font-size: 9px; font-weight: 800; letter-spacing: 0.07em; color: var(--text-2); white-space: nowrap; }
 .onoff.on { color: #fff; border-color: rgba(255, 77, 90, 0.65); background: rgba(255, 77, 90, 0.18); box-shadow: 0 0 12px rgba(255, 77, 90, 0.25); }
+.release.on { color: #fff; border-color: rgba(255, 176, 32, 0.75); background: rgba(255, 176, 32, 0.2); box-shadow: 0 0 12px rgba(255, 176, 32, 0.28); }
+.release:disabled { opacity: 0.35; }
 .beat-lights { display: flex; align-items: center; gap: 4px; margin-left: 4px; }
 .bl { width: 7px; height: 7px; border-radius: 50%; background: rgba(130, 160, 200, 0.25); transition: background 0.08s, box-shadow 0.08s; }
 .bl.on { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
@@ -149,6 +177,7 @@ const setParam = (key: 'wet' | 'depth' | 'time' | 'feedback', v: number) => dj.s
 .fx-cell { height: 24px; border-radius: 5px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.028); color: var(--text-2); font-size: 8.3px; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; padding: 0 2px; position: relative; }
 .fx-cell.hw::after { content: ''; position: absolute; top: 2px; right: 2px; width: 3px; height: 3px; border-radius: 50%; background: rgba(35, 213, 255, 0.55); }
 .fx-cell:hover { color: var(--text-0); border-color: var(--line-strong); }
+.fx-cell.selected { color: var(--accent); border-color: rgba(35, 213, 255, 0.55); background: rgba(35, 213, 255, 0.1); }
 .fx-cell.on { color: #041018; background: linear-gradient(180deg, #6fe4ff, #1aa7d6); border-color: #7fe7ff; box-shadow: 0 0 10px rgba(35, 213, 255, 0.3); }
 .fx-row { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .row-label { font-size: 8.5px; font-weight: 800; letter-spacing: 0.08em; color: var(--text-3); width: 34px; flex: 0 0 auto; }
@@ -158,8 +187,9 @@ const setParam = (key: 'wet' | 'depth' | 'time' | 'feedback', v: number) => dj.s
 .divs, .routes { display: flex; gap: 2px; flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; overflow: hidden; }
 .div-btn, .route-btn { height: 21px; flex: 1 1 0; min-width: 0; padding: 0 2px; border-radius: 5px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.028); color: var(--text-2); font-size: 8.8px; font-weight: 700; white-space: nowrap; }
 .div-btn:hover, .route-btn:hover { color: var(--text-0); border-color: var(--line-strong); }
-.div-btn.on, .route-btn.on { color: var(--amber); border-color: rgba(255, 176, 32, 0.55); background: rgba(255, 176, 32, 0.13); }
-.route-btn.on { color: var(--accent); border-color: rgba(35, 213, 255, 0.55); background: rgba(35, 213, 255, 0.12); }
+.div-btn.on, .route-btn.selected { color: var(--amber); border-color: rgba(255, 176, 32, 0.55); background: rgba(255, 176, 32, 0.13); }
+.route-btn.selected, .route-btn.on { color: var(--accent); border-color: rgba(35, 213, 255, 0.55); background: rgba(35, 213, 255, 0.12); }
+.route-btn.on { box-shadow: 0 0 8px rgba(35, 213, 255, 0.25); }
 .fx-right { flex: 0 0 112px; display: flex; flex-direction: column; align-items: center; gap: 5px; padding-left: 8px; border-left: 1px solid var(--line); }
 .mini-knobs { display: grid; grid-template-columns: repeat(2, auto); gap: 4px 6px; }
 .hw-sel-note { font-size: 8px; font-weight: 700; letter-spacing: 0.04em; color: var(--text-2); text-align: center; line-height: 1.2; }

@@ -38,7 +38,7 @@
 - **Smart Rotary tilt**: forward Note 56/57, backward Note 58/59, left Note 60/61, right Note 46/44, push Note 65/66. Tilt forward and backward on DRUM RELEASE (G11) both send Note 36 without SHIFT, so the two directions cannot be distinguished.
 - **DECK buttons (D13–D16)**: pressing DECK 1/2/3/4 makes the *controller itself* switch the MIDI channel that side sends on. Messages: Note 114 on the pressed deck's channel, Note 60 with velocity `0x7F` on that deck's channel ("control on") and Note 60 velocity `0x00` on the previous deck's channel ("control off").
 - **BEAT FX SELECT (F5)** is documented as 14 separate notes (32–45) on channel 5. Each selects one effect (table below).
-- **Long press**: IN/4 BEAT sends Note 20 (mapped to Loop In); SAMPLER MODE sends Note 121 (mapped to cycle pad mode).
+- **Long press**: IN/4 BEAT sends Note 20 as a long-press companion (it keeps the note-16 hold gesture alive; the 3 s short/long timing is measured from note 16 down/up in software); SAMPLER MODE sends Note 121 (mapped to cycle pad mode).
 
 ## Interactions that are recognised but intentionally not implemented
 
@@ -94,18 +94,18 @@ Physical: Rotary encoder with push and 4-way tilt · Feedback: none documented
 | Shift | MIDI-IN | Transform | Application action | MIDI-OUT | Condition / notes |
 |---|---|---|---|---|---|
 | — | CC 64 · ch 7 | relative-browse | Library: scroll selection (`browse.rotate`) | — |  |
-| SHIFT | CC 100 · ch 7 | relative-browse | Library: scroll selection (`browse.rotate`) | — | With SHIFT: waveform zoom (as on the DDJ-FLX6 family) |
-| — | Note 56 · ch 7 | momentary | Library: move selection up (`browse.tiltUp`) | — | Tilt forward |
-| SHIFT | Note 57 · ch 7 | momentary | Library: move selection up (`browse.tiltUp`) | — | SHIFT + tilt forward |
-| — | Note 58 · ch 7 | momentary | Library: move selection down (`browse.tiltDown`) | — | Tilt backward |
-| SHIFT | Note 59 · ch 7 | momentary | Library: move selection down (`browse.tiltDown`) | — | SHIFT + tilt backward |
-| — | Note 60 · ch 7 | momentary | Workspace: focus previous deck (`browse.tiltLeft`) | — | Tilt to the left |
-| SHIFT | Note 61 · ch 7 | momentary | Workspace: focus previous deck (`browse.tiltLeft`) | — | SHIFT + tilt left |
-| — | Note 46 · ch 7 | momentary | Workspace: focus next deck (`browse.tiltRight`) | — | Tilt to the right |
-| SHIFT | Note 63 · ch 7 | momentary | Workspace: focus next deck (`browse.tiltRight`) | — | SHIFT + tilt right |
-| — | Note 65 · ch 7 | momentary | Library: load selected track to focused deck (`browse.press`) | — | Press (push) the selector |
-| SHIFT | Note 66 · ch 7 | momentary | Library: load selected track to focused deck (`browse.press`) | — | SHIFT + press |
-| — | Note 62 · ch 7 | momentary | Workspace: focus next deck (`browse.tiltRight`) | — | Tilt to the right - alias note 0x3E (rekordbox disagreement, community-observed, not in the official PDF) |
+| SHIFT | CC 100 · ch 7 | relative-browse | Library: scroll selection (`browse.rotate`) | — | SHIFT + rotate: waveform zoom |
+| — | Note 56 · ch 7 | momentary | Library: move selection up (`browse.tiltUp`) | — | Tilt forward: move browser selection up |
+| SHIFT | Note 57 · ch 7 | momentary | Library: move selection up (`browse.tiltUp`) | — | SHIFT + tilt forward: move browser selection up |
+| — | Note 58 · ch 7 | momentary | Library: move selection down (`browse.tiltDown`) | — | Tilt backward: move browser selection down |
+| SHIFT | Note 59 · ch 7 | momentary | Library: move selection down (`browse.tiltDown`) | — | SHIFT + tilt backward: move browser selection down |
+| — | Note 60 · ch 7 | momentary | Browser: back (`browse.tiltLeft`) | — | Tilt left: BACK / previous browser panel or list |
+| SHIFT | Note 61 · ch 7 | momentary | Browser: back (`browse.tiltLeft`) | — | SHIFT + tilt left: focus previous deck |
+| — | Note 46 · ch 7 | momentary | Browser: enter / confirm (`browse.tiltRight`) | — | Tilt right: enter selected playlist/folder or confirm selected track |
+| SHIFT | Note 63 · ch 7 | momentary | Browser: enter / confirm (`browse.tiltRight`) | — | SHIFT + tilt right: focus next deck |
+| — | Note 65 · ch 7 | momentary | Smart Rotary: context press (`browse.press`) | — | Push: open selected playlist/folder or load selected track to focused deck |
+| SHIFT | Note 66 · ch 7 | momentary | Smart Rotary: context press (`browse.press`) | — | SHIFT + push: previous browser view |
+| — | Note 62 · ch 7 | momentary | Browser: enter / confirm (`browse.tiltRight`) | — | Tilt to the right - alias note 0x3E (rekordbox disagreement, community-observed, not in the official PDF) |
 
 > Community note: openDJ/rekordbox report note 0x3E (62) instead of 0x2E (46) for tilt-right; both are mapped (the 62 alias is not in the official PDF).
 
@@ -115,8 +115,8 @@ Physical: Button · Feedback: none documented
 
 | Shift | MIDI-IN | Transform | Application action | MIDI-OUT | Condition / notes |
 |---|---|---|---|---|---|
-| — | Note 53 · ch 7 | momentary | Library: Discover / related tracks (`browse.discover`) | — |  |
-| SHIFT | Note 104 · ch 7 | momentary | Library: Discover / related tracks (`browse.discover`) | — |  |
+| — | Note 53 · ch 7 | momentary | Library: Discover recommendations (`browse.discover`) | — | DISCOVER: toggle real library recommendations based on currently playing tracks |
+| SHIFT | Note 104 · ch 7 | momentary | Library: Discover recommendations (`browse.discover`) | — | DISCOVER: toggle real library recommendations based on currently playing tracks |
 
 #### B3 — BACK
 
@@ -124,8 +124,8 @@ Physical: Button · Feedback: none documented
 
 | Shift | MIDI-IN | Transform | Application action | MIDI-OUT | Condition / notes |
 |---|---|---|---|---|---|
-| — | Note 101 · ch 7 | momentary | Library: previous panel (`browse.back`) | — |  |
-| SHIFT | Note 102 · ch 7 | momentary | Library: previous panel (`browse.back`) | — |  |
+| — | Note 101 · ch 7 | momentary | Browser: back (`browse.back`) | — | BACK: return to previous browser state/panel, preserving selection |
+| SHIFT | Note 102 · ch 7 | momentary | Browser: back (`browse.back`) | — | BACK: return to previous browser state/panel, preserving selection |
 
 #### B4 — VIEW
 
@@ -133,8 +133,8 @@ Physical: Button · Feedback: none documented
 
 | Shift | MIDI-IN | Transform | Application action | MIDI-OUT | Condition / notes |
 |---|---|---|---|---|---|
-| — | Note 122 · ch 7 | momentary | Workspace: switch layout (`view.switchLayout`) | — |  |
-| SHIFT | Note 103 · ch 7 | momentary | Workspace: switch layout (`view.switchLayout`) | — |  |
+| — | Note 122 · ch 7 | momentary | Browser: VIEW (`view.switchLayout`) | — | VIEW: cycle browser layouts (Library / Playlists / Folders / Expanded) |
+| SHIFT | Note 103 · ch 7 | momentary | Browser: VIEW (`view.switchLayout`) | — | SHIFT + VIEW: switch Studio/Wide workspace layout |
 
 #### B5 — PREVIEW
 
@@ -142,8 +142,8 @@ Physical: Button · Feedback: none documented
 
 | Shift | MIDI-IN | Transform | Application action | MIDI-OUT | Condition / notes |
 |---|---|---|---|---|---|
-| — | Note 54 · ch 7 | momentary | Library: preview track in headphones (`library.preview`) | — |  |
-| SHIFT | Note 55 · ch 7 | momentary | Library: preview track in headphones (`library.preview`) | — |  |
+| — | Note 54 · ch 7 | momentary | Library: preview track in headphones (`library.preview`) | — | PREVIEW: toggle cue/phones preview of the selected track |
+| SHIFT | Note 55 · ch 7 | momentary | Library: preview track in headphones (`library.preview`) | — | SHIFT + PREVIEW: pause/resume preview |
 
 #### B6:1 — LOAD 1
 
@@ -259,9 +259,9 @@ Physical: Loop In / 4 Beat Loop button · Feedback: documented MIDI-OUT
 
 | Shift | MIDI-IN | Transform | Application action | MIDI-OUT | Condition / notes |
 |---|---|---|---|---|---|
-| — | Note 16 · ch 1/2/3/4 | momentary | Deck: 4-beat auto loop (`deck.autoLoop4`) | Note 16 (deck channel (9n), 0x00/0x7F) | Press: 4-beat auto loop (or exit active loop); long press (note 20): Loop In |
+| — | Note 16 · ch 1/2/3/4 | momentary | Deck: loop in (`deck.loopIn`) | Note 16 (deck channel (9n), 0x00/0x7F) | Short press: manual loop IN point (playback continues, wait for OUT); hold 3 s: automatic 4-beat loop from the press position |
 | SHIFT | Note 76 · ch 1/2/3/4 | momentary | Deck: loop in (`deck.loopIn`) | Note 76 (deck channel (9n), 0x00/0x7F) | SHIFT: Loop In |
-| — | Note 20 · ch 1/2/3/4 | momentary | Deck: loop in (`deck.loopIn`) | Note 20 (deck channel (9n), 0x00/0x7F) | Long press: Loop In |
+| — | Note 20 · ch 1/2/3/4 | momentary | Deck: loop in (`deck.loopIn`) | Note 20 (deck channel (9n), 0x00/0x7F) | Firmware long-press companion note (keeps the IN hold gesture alive; handled with note 16) |
 
 #### D8 — OUT
 
@@ -414,8 +414,8 @@ Physical: Groove Circuit DRUM SWAP button · Feedback: documented MIDI-OUT
 
 | Shift | MIDI-IN | Transform | Application action | MIDI-OUT | Condition / notes |
 |---|---|---|---|---|---|
-| — | Note 0 · ch 1/2/3/4 | toggle | Groove Circuit: DRUM SWAP (`groove.drumSwap`) | Note 0 (deck channel (9n), 0x00/0x7F) |  |
-| SHIFT | Note 44 · ch 1/2/3/4 | momentary | Groove Circuit: bank / mode select (`groove.swapShift`) | Note 44 (deck channel (9n), 0x00/0x7F) |  |
+| — | Note 0 · ch 1/2/3/4 | toggle | Groove Circuit: DRUM SWAP (`groove.drumSwap`) | Note 0 (deck channel (9n), 0x00/0x7F) | DRUM SWAP 1: toggle assigned captured-loop drums replacement (empty slot: legacy bank swap) |
+| SHIFT | Note 44 · ch 1/2/3/4 | momentary | Groove Circuit: bank / mode select (`groove.swapShift`) | Note 44 (deck channel (9n), 0x00/0x7F) | SHIFT + DRUM SWAP: legacy bank A/B / Single/Multi select |
 
 #### G3 — DRUM SWAP 2
 
@@ -423,8 +423,8 @@ Physical: Groove Circuit DRUM SWAP button · Feedback: documented MIDI-OUT
 
 | Shift | MIDI-IN | Transform | Application action | MIDI-OUT | Condition / notes |
 |---|---|---|---|---|---|
-| — | Note 1 · ch 1/2/3/4 | toggle | Groove Circuit: DRUM SWAP (`groove.drumSwap`) | Note 1 (deck channel (9n), 0x00/0x7F) |  |
-| SHIFT | Note 45 · ch 1/2/3/4 | momentary | Groove Circuit: bank / mode select (`groove.swapShift`) | Note 45 (deck channel (9n), 0x00/0x7F) |  |
+| — | Note 1 · ch 1/2/3/4 | toggle | Groove Circuit: DRUM SWAP (`groove.drumSwap`) | Note 1 (deck channel (9n), 0x00/0x7F) | DRUM SWAP 2: toggle assigned captured-loop drums replacement (empty slot: legacy bank swap) |
+| SHIFT | Note 45 · ch 1/2/3/4 | momentary | Groove Circuit: bank / mode select (`groove.swapShift`) | Note 45 (deck channel (9n), 0x00/0x7F) | SHIFT + DRUM SWAP: legacy bank A/B / Single/Multi select |
 
 #### G4 — DRUM SWAP 3
 
@@ -432,8 +432,8 @@ Physical: Groove Circuit DRUM SWAP button · Feedback: documented MIDI-OUT
 
 | Shift | MIDI-IN | Transform | Application action | MIDI-OUT | Condition / notes |
 |---|---|---|---|---|---|
-| — | Note 2 · ch 1/2/3/4 | toggle | Groove Circuit: DRUM SWAP (`groove.drumSwap`) | Note 2 (deck channel (9n), 0x00/0x7F) |  |
-| SHIFT | Note 46 · ch 1/2/3/4 | momentary | Groove Circuit: bank / mode select (`groove.swapShift`) | Note 46 (deck channel (9n), 0x00/0x7F) |  |
+| — | Note 2 · ch 1/2/3/4 | toggle | Groove Circuit: DRUM SWAP (`groove.drumSwap`) | Note 2 (deck channel (9n), 0x00/0x7F) | DRUM SWAP 3: toggle assigned captured-loop drums replacement (empty slot: legacy bank swap) |
+| SHIFT | Note 46 · ch 1/2/3/4 | momentary | Groove Circuit: bank / mode select (`groove.swapShift`) | Note 46 (deck channel (9n), 0x00/0x7F) | SHIFT + DRUM SWAP: legacy bank A/B / Single/Multi select |
 
 #### G5 — DRUM SWAP 4
 
@@ -441,8 +441,8 @@ Physical: Groove Circuit DRUM SWAP button · Feedback: documented MIDI-OUT
 
 | Shift | MIDI-IN | Transform | Application action | MIDI-OUT | Condition / notes |
 |---|---|---|---|---|---|
-| — | Note 3 · ch 1/2/3/4 | toggle | Groove Circuit: DRUM SWAP (`groove.drumSwap`) | Note 3 (deck channel (9n), 0x00/0x7F) |  |
-| SHIFT | Note 47 · ch 1/2/3/4 | momentary | Groove Circuit: bank / mode select (`groove.swapShift`) | Note 47 (deck channel (9n), 0x00/0x7F) |  |
+| — | Note 3 · ch 1/2/3/4 | toggle | Groove Circuit: DRUM SWAP (`groove.drumSwap`) | Note 3 (deck channel (9n), 0x00/0x7F) | DRUM SWAP 4: toggle assigned captured-loop drums replacement (empty slot: legacy bank swap) |
+| SHIFT | Note 47 · ch 1/2/3/4 | momentary | Groove Circuit: bank / mode select (`groove.swapShift`) | Note 47 (deck channel (9n), 0x00/0x7F) | SHIFT + DRUM SWAP: legacy bank A/B / Single/Multi select |
 
 #### G6 — CAPTURE
 
@@ -450,8 +450,8 @@ Physical: Groove Circuit CAPTURE button · Feedback: documented MIDI-OUT
 
 | Shift | MIDI-IN | Transform | Application action | MIDI-OUT | Condition / notes |
 |---|---|---|---|---|---|
-| — | Note 8 · ch 1/2/3/4 | momentary | Groove Circuit: CAPTURE (`groove.capture`) | Note 8 (deck channel (9n), 0x00/0x7F) |  |
-| SHIFT | Note 43 · ch 1/2/3/4 | momentary | Groove Circuit: capture length (`groove.captureLength`) | Note 43 (deck channel (9n), 0x00/0x7F) |  |
+| — | Note 8 · ch 1/2/3/4 | momentary | Groove Circuit: CAPTURE (`groove.capture`) | Note 8 (deck channel (9n), 0x00/0x7F) | CAPTURE: extract bar-aligned drums loop to the reusable loop bank / toggle preview loop |
+| SHIFT | Note 43 · ch 1/2/3/4 | momentary | Groove Circuit: capture length (`groove.captureLength`) | Note 43 (deck channel (9n), 0x00/0x7F) | SHIFT + CAPTURE: cycle capture length 1/2/4/8 bars |
 
 #### G7 — DRUM ROLL 1
 
@@ -495,12 +495,12 @@ Physical: Groove Circuit DRUM RELEASE (tilt forward / backward) · Feedback: non
 
 | Shift | MIDI-IN | Transform | Application action | MIDI-OUT | Condition / notes |
 |---|---|---|---|---|---|
-| — | Note 36 · ch 1/2/3/4 | momentary | Groove Circuit: DRUM RELEASE (`groove.drumRelease`) | — | Tilt forward: echo release while held |
-| SHIFT | Note 38 · ch 1/2/3/4 | momentary | Groove Circuit: DRUM RELEASE (`groove.drumRelease`) | — | SHIFT + tilt forward: reverb release while held |
-| — | Note 36 · ch 1/2/3/4 | momentary | Groove Circuit: DRUM RELEASE (`groove.drumRelease`) | — | Tilt backward: echo release while held |
-| SHIFT | Note 39 · ch 1/2/3/4 | momentary | Groove Circuit: DRUM RELEASE (`groove.drumRelease`) | — | SHIFT + tilt backward: reverb release while held |
+| — | Note 36 · ch 1/2/3/4 | momentary | Groove Circuit: DRUM RELEASE (`groove.drumRelease`) | — | Tilt forward: echo release while held; hold ≥ 650 ms latches DRUM RELEASE LOCK (press again to unlock) |
+| SHIFT | Note 38 · ch 1/2/3/4 | momentary | Groove Circuit: DRUM RELEASE (`groove.drumRelease`) | — | SHIFT + tilt forward: reverb release while held; hold ≥ 650 ms latches DRUM RELEASE LOCK (press again to unlock) |
+| — | Note 36 · ch 1/2/3/4 | momentary | Groove Circuit: DRUM RELEASE (`groove.drumRelease`) | — | Tilt backward: echo release while held; hold ≥ 650 ms latches DRUM RELEASE LOCK (press again to unlock) |
+| SHIFT | Note 39 · ch 1/2/3/4 | momentary | Groove Circuit: DRUM RELEASE (`groove.drumRelease`) | — | SHIFT + tilt backward: reverb release while held; hold ≥ 650 ms latches DRUM RELEASE LOCK (press again to unlock) |
 
-> Tilt forward and backward both send note 36 without SHIFT; the two directions are indistinguishable in MIDI-IN.
+> Tilt forward and backward both send note 36 without SHIFT; the two directions are indistinguishable in MIDI-IN. There is no dedicated physical LOCK message: holding DRUM RELEASE ≥ 650 ms (echo note 36 or SHIFT reverb notes 38/39) latches/unlatches LOCK; pressing while locked releases it.
 
 ### Mixer section
 

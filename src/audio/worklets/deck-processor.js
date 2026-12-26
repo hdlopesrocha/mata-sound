@@ -114,6 +114,8 @@ class DeckProcessor extends AudioWorkletProcessor {
       loopStartSec: this.loop.start / sampleRate,
       loopEndSec: this.loop.end / sampleRate,
       rollActive: this.rollActive,
+      rollStartSec: this.rollStart / sampleRate,
+      rollEndSec: this.rollEnd / sampleRate,
       slipActive: this.slipVirtual || this.slipHold || this.rollActive || this.censorActive,
       scratchActive: this.scratchActive,
       platterTouched: this.platterTouched,

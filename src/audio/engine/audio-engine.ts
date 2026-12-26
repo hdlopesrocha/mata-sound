@@ -8,7 +8,17 @@ import { detectOutputSupport, OutputRouter, type OutputSupport } from './output-
 import { SamplerEngine } from './sampler-engine'
 import { PreviewPlayer } from './preview-player'
 import { MixerGraph, type MixerMeters } from './mixer-graph'
+import { VisualAnalysisMeter, type VisualAnalysisFrame } from '../analysis/visual-analysis'
 import { WORKLET_URLS } from '../worklets/worklet-urls'
+
+export interface EngineVisualAnalysis {
+  channels: VisualAnalysisFrame[]
+  master: VisualAnalysisFrame
+}
+
+const emptyVisualFrame = (): VisualAnalysisFrame => ({
+  bass: 0, mid: 0, high: 0, level: 0, rms: 0, peak: 0, transient: 0, beatEnvelope: 0,
+})
 
 export interface EngineBuildOptions {
   latencyHint?: AudioContextLatencyCategory | number
@@ -37,6 +47,9 @@ const emptyTelemetry = (): DeckTelemetry => ({
   loopActive: false,
   loopStartSec: 0,
   loopEndSec: 0,
+  rollActive: false,
+  rollStartSec: 0,
+  rollEndSec: 0,
   slipActive: false,
   scratchActive: false,
   searching: false,
@@ -71,6 +84,17 @@ export class AudioEngine {
   private meterTimer: ReturnType<typeof setInterval> | null = null
   private buildOptions: EngineBuildOptions = {}
   readonly telemetry: DeckTelemetry[] = [emptyTelemetry(), emptyTelemetry(), emptyTelemetry(), emptyTelemetry()]
+
+  /** Per-deck and master real audio analysis for the visual engine (read-only snapshots). */
+  readonly visualAnalysis: EngineVisualAnalysis = {
+    channels: [emptyVisualFrame(), emptyVisualFrame(), emptyVisualFrame(), emptyVisualFrame()],
+    master: emptyVisualFrame(),
+  }
+  private visualMeters: VisualAnalysisMeter[] = []
+  private visualMasterMeter: VisualAnalysisMeter | null = null
+  private visualFreqBuf: Float32Array = new Float32Array(MixerGraph.ANALYSER_FFT_SIZE >> 1)
+  private visualTimeBuf: Float32Array = new Float32Array(MixerGraph.ANALYSER_FFT_SIZE)
+  private visualLastTickMs = 0
 
   readonly meters: EngineMeterSnapshot = {
     channels: [],
@@ -187,6 +211,13 @@ export class AudioEngine {
       this.meters.deckPeaks[p.deck] = p.status.peak
     })
 
+    // Visual band analysis meters (main thread, read-only AnalyserNode polling).
+    this.visualMeters = [0, 1, 2, 3].map(() => new VisualAnalysisMeter(ctx.sampleRate, MixerGraph.ANALYSER_FFT_SIZE))
+    this.visualMasterMeter = new VisualAnalysisMeter(ctx.sampleRate, MixerGraph.ANALYSER_FFT_SIZE)
+    this.visualFreqBuf = new Float32Array(MixerGraph.ANALYSER_FFT_SIZE >> 1)
+    this.visualTimeBuf = new Float32Array(MixerGraph.ANALYSER_FFT_SIZE)
+    this.visualLastTickMs = 0
+
     this.setupRenderCapacity(ctx)
     this.meterTimer = setInterval(() => this.tickMeters(), 33)
     this.initialized = true
@@ -237,6 +268,22 @@ export class AudioEngine {
     this.meters.headphones = m.headphones
     this.meters.booth = m.booth
     this.mixer.readChannelPeaks(this.meters.channelMidiPeaks)
+    this.tickVisualAnalysis()
+  }
+
+  private tickVisualAnalysis(): void {
+    const mixer = this.mixer
+    if (!mixer || !this.visualMasterMeter || this.visualMeters.length < 4) return
+    const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now()
+    const dt = this.visualLastTickMs > 0 ? Math.min(0.25, (nowMs - this.visualLastTickMs) / 1000) : 0.033
+    this.visualLastTickMs = nowMs
+    const nowSec = nowMs / 1000
+    for (let i = 0; i < 4; i++) {
+      mixer.readVisualAnalyser(i, this.visualFreqBuf, this.visualTimeBuf)
+      this.visualMeters[i].process(this.visualFreqBuf, this.visualTimeBuf, dt, nowSec, this.visualAnalysis.channels[i])
+    }
+    mixer.readVisualAnalyser('master', this.visualFreqBuf, this.visualTimeBuf)
+    this.visualMasterMeter.process(this.visualFreqBuf, this.visualTimeBuf, dt, nowSec, this.visualAnalysis.master)
   }
 
   /** Force a meter refresh (used by hardware LED feedback loop). */
@@ -400,6 +447,13 @@ export class AudioEngine {
     this.telemetry[1] = emptyTelemetry()
     this.telemetry[2] = emptyTelemetry()
     this.telemetry[3] = emptyTelemetry()
+    this.visualMeters = []
+    this.visualMasterMeter = null
+    this.visualLastTickMs = 0
+    for (let i = 0; i < 4; i++) {
+      this.visualAnalysis.channels[i] = emptyVisualFrame()
+    }
+    this.visualAnalysis.master = emptyVisualFrame()
   }
 }
 

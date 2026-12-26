@@ -59,6 +59,7 @@ const render = () => {
       start: deck.loop.start,
       end: deck.loop.end,
       pendingIn: deck.loop.pendingIn,
+      auto: deck.loop.auto,
     },
     showGrid: dj.systemStore.settings.showBeatGrid,
     vinylTouched: !!tel?.scratchActive,

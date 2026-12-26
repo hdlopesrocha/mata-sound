@@ -89,3 +89,19 @@ Honest notes:
 - **Track loading**: measured PCM→worklet time per deck (`loadTimeMs`, also in Diagnostics).
 - **Suspension handling**: context state changes update the toolbar; suspension shows a resume banner and a toast; the first user gesture resumes.
 - **Memory hygiene**: PCM is transferred (zero-copy) into worklets, never duplicated in JS after load; the library keeps only compact analysis data (3-band peaks, overview, grid, key) in IndexedDB; groove/fx working buffers are allocated lazily.
+
+## Visual analysis taps (read-only)
+
+For the 2D visualisation engine (`docs/VISUALISATION.md`), the mixer's existing analysers were raised to 2048-point FFTs and `MixerGraph.readVisualAnalyser(bus, freqDbOut, timeOut)` was added:
+
+- **Per-deck/channel buses** (`0..3`): the post-fader, pre-crossfader channel analyser (after trim → EQ → SC FX → channel filter → fader).
+- **Master bus** (`'master'`): the analyser on `output.masterIn` (post limiter, post master level), the same signal that feeds the recorder.
+
+`AudioEngine.tickMeters()` (33 ms timer, main thread) reads those taps and updates one `VisualAnalysisMeter` per bus (`src/audio/analysis/visual-analysis.ts`) into plain `engine.visualAnalysis.channels[0..3]` / `.master` frames: band energies (bass 28–180 Hz, mid 180–1800 Hz, high 1800–9000 Hz), curved level, RMS, peak, transient and a bass-flux beat envelope with 170 ms refractory. Nothing is computed in or posted to the audio worklets, so audio processing is unaffected. The visual engine only reads these plain numbers from its snapshot.
+
+
+## Groove top-section DSP & preview transport additions
+
+* **GrooveProcessor** (`src/audio/worklets/groove-processor.js`): drum-loop replacement slots (`loadDrumLoop`/`clearDrumLoop`/`drumSwap`/`syncDrumPhase`), transport gate (`transport`), drums-only 16 s capture history ring, heuristic low-band kick transient gate into Drums (complementary sum preserved), bar-grid offset capture (`capture { bars, offsetSec }`), capture preview cursor, smoothed DRUM ROLL/DRUM RELEASE, and `slotState`/`captureBuffer` messages. Per-sample processing stays allocation-free; PCM copies/allocations happen only on the user's CAPTURE/loop-assignment messages.
+* **`GrooveEngine`** mirrors `drumSwapState` and forwards transport/loop/phase commands; **`grooveLoopBank`** (`src/audio/engine/groove-loop-bank.ts`) stores the bounded reusable captured-loop PCM on the main thread. **`groove-loop-repo.ts`** persists loop PCM/metadata and slot/capture assignments in IndexedDB (`grooveLoops` store, DB v2) and restores them into the bank + worklets on boot.
+* **`PreviewPlayer`**: now exposes `active`/`playing`/`paused`/`currentTime`/`duration`/`progress` with pause/resume/stop; still connected only to the cue/headphone bus (`mixer.cueSum`), never to the master sum.

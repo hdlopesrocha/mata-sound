@@ -5,6 +5,7 @@ import { DECK_COLORS } from '@/types'
 import { getDj } from '@/app/dj'
 import { SC_FX_LABELS, SC_FX_TYPES } from '@/stores/defaults'
 import { eqPositionToDb, formatDb, trimPositionToDb } from '@/utils/audio-math'
+import { isScFxChannelActive } from '@/audio/fx/fx-state'
 import Knob from '@/components/common/Knob.vue'
 import Fader from '@/components/common/Fader.vue'
 import MeterBar from '@/components/common/MeterBar.vue'
@@ -62,7 +63,7 @@ const assignTip = computed(() =>
     : `Crossfader assignment: side ${ch.value.assign} — click to cycle A → B → THRU`,
 )
 const scGlobalOn = computed(() => dj.systemStore.settings.colorFxGlobalEnabled)
-const scActive = computed(() => scGlobalOn.value && ch.value.colorFxEnabled && Math.abs(ch.value.colorFx - 0.5) > 0.02)
+const scActive = computed(() => isScFxChannelActive(scGlobalOn.value, ch.value))
 const trimTip = computed(() => `TRIM ${formatDb(ch.value.trimDb)} — drag to adjust · double-click resets to 0 dB`)
 void eqPositionToDb
 void trimPositionToDb
@@ -103,7 +104,7 @@ void trimPositionToDb
       <Knob v-model="filter" :min="-1" :max="1" :default-value="0" :bipolar="true" label="FLT" :size="22" color="#ffb020" tooltip="Channel filter — left: low-pass · right: high-pass · centre: off · double-click resets" />
       <Knob v-model="scKnob" :min="0" :max="1" :default-value="0.5" label="SC" :size="22" color="#ff5aa5" tooltip="Sound Color FX knob (hardware COLOR) — centre = off" />
     </div>
-    <button class="sc-type" :class="{ on: scActive, off: !ch.colorFxEnabled || !scGlobalOn }" :data-tip="`Sound Color FX: ${SC_FX_LABELS[ch.colorFxType]} — click cycles the effect (SHIFT + SOUND COLOR FX cycles all channels)`" @click="cycleScType(1)" @contextmenu.prevent="cycleScType(-1)">
+    <button class="sc-type" :class="{ on: scActive, blink: scActive, off: !ch.colorFxEnabled || !scGlobalOn }" :data-sc-active="scActive ? 'true' : 'false'" :data-tip="`Sound Color FX: ${SC_FX_LABELS[ch.colorFxType]} — click cycles the effect (SHIFT + SOUND COLOR FX cycles all channels). Blinks while processing.`" @click="cycleScType(1)" @contextmenu.prevent="cycleScType(-1)">
       {{ SC_FX_LABELS[ch.colorFxType] }}
     </button>
     <div class="fader-row">

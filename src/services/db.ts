@@ -1,7 +1,7 @@
 /** Minimal promise-based IndexedDB + OPFS persistence layer. */
 
 export const DB_NAME = 'mata-sound'
-export const DB_VERSION = 1
+export const DB_VERSION = 2
 
 export const STORES = {
   tracks: 'tracks',
@@ -11,6 +11,8 @@ export const STORES = {
   settings: 'settings',
   overrides: 'overrides',
   assets: 'assets',
+  /** Captured Groove Circuit drum loops (metadata + stereo Float32 PCM). */
+  grooveLoops: 'grooveLoops',
   kv: 'kv',
 } as const
 
